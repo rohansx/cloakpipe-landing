@@ -27,12 +27,12 @@ test('both pages have a title and a real description', () => {
   }
 });
 
-test('/cloud says Cloud never carries traffic, labels prices as planned, names the MIT pledge', () => {
+test('/cloud says Cloud never carries traffic, prices the paid plans, names the MIT pledge', () => {
   assert.ok(cloud.includes('CloakPipe Cloud never carries model or tool traffic'));
   const priced = cloud.split('\n').filter((l) => /\$\d/.test(l));
   assert.ok(priced.length >= 3, 'three paid plans carry a price');
-  for (const line of priced) assert.match(line, /planned/i, `price labelled planned: ${line.trim()}`);
-  assert.match(cloud, /may change before launch/);
+  for (const line of priced) assert.doesNotMatch(line, /planned/i, `price no longer labelled planned: ${line.trim()}`);
+  assert.doesNotMatch(cloud, /Not on sale|no checkout/i);
   assert.match(cloud, /The MIT pledge/);
   assert.ok(cloud.includes('No security feature behind a licence.'));
   assert.ok(cloud.includes('Free, MIT'));
