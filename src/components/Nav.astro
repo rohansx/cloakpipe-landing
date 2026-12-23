@@ -1,7 +1,7 @@
 ---
 // Static marketing nav + mobile drawer, rendered at build time (was chrome.js).
 // `page` is the current page slug, used to mark the active link.
-// Three tabs plus the GitHub star; the logo goes home. The primary call to
+// A Product menu and four tabs, plus the GitHub star; the logo goes home. The primary call to
 // action is the open-source quick start; Sign in / Sign up open the Cloud
 // dashboard.
 import GitHubStar from './GitHubStar.astro';
@@ -14,10 +14,33 @@ const QUICKSTART = '/docs/quickstart';
 const SIGN_IN = 'https://app.cloakpipe.co/login';
 const SIGN_UP = 'https://app.cloakpipe.co/signup';
 
+// The Product menu says what CloakPipe is before anyone clicks: three short
+// columns, each item a name and one line. Menu items use name/to/note so the
+// NAV list below stays the only { label, href } list in this file.
+const MENU = [
+  { head: 'Control', items: [
+    { name: 'Tool gate', to: '/docs/mcp-gate', note: 'Contracts and side-effect control for MCP tool calls' },
+    { name: 'Model gateway', to: '/how-it-works#model-gateway', note: 'Virtual keys, model rules and a key vault for model calls' },
+    { name: 'Budgets and limits', to: '/how-it-works#budgets', note: 'Token, dollar and call budgets, and a loop breaker' },
+  ] },
+  { head: 'Prove', items: [
+    { name: 'Approvals', to: '/docs/approvals', note: 'A human signs one exact call' },
+    { name: 'Evidence ledger', to: '/docs/evidence', note: 'Signed, hash-chained decisions you verify offline' },
+    { name: 'Attack proof', to: '/docs/prove', note: 'Run your agent through attack packs, gate off and on' },
+  ] },
+  { head: 'Start', items: [
+    { name: 'How it works', to: '/how-it-works', note: 'The path of one call, end to end' },
+    { name: 'Quick start', to: '/docs/quickstart', note: 'Install the gate and run the example' },
+    { name: 'Claude Code, Cursor, Codex', to: '/docs/integrations', note: 'Put the gate in front of your MCP servers' },
+    { name: 'Compare', to: '/docs/comparison', note: 'How it differs from other gateways' },
+  ] },
+];
+
 const NAV = [
   { label: 'Docs', href: '/docs', slug: 'docs' },
+  { label: 'Security', href: '/security', slug: 'security' },
+  { label: 'Pricing', href: '/cloud', slug: 'cloud' },
   { label: 'Blog', href: '/blog', slug: 'blog' },
-  { label: 'Changelog', href: '/changelog', slug: 'changelog' },
 ];
 ---
 <nav class="nav">
@@ -25,13 +48,23 @@ const NAV = [
     <LogoMark /> CloakPipe
   </a>
   <div class="nav-links">
-    {NAV.map((n, i) => (
-      <>
-        {i > 0 && (
-          <span class="nav-tick"><svg viewBox="0 0 10 10" fill="none"><path d="M2 8 L8 2" stroke="currentColor" stroke-width="1"/></svg></span>
-        )}
-        <a class={n.slug === page ? 'active' : undefined} aria-current={n.slug === page ? 'page' : undefined} href={n.href}>{n.label}</a>
-      </>
+    <div class="nav-menu">
+      <button class="nav-menu-btn" type="button" aria-haspopup="true" aria-controls="nav-product">Product
+        <svg viewBox="0 0 10 6" width="9" height="6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="nav-panel" id="nav-product">
+        {MENU.map((col) => (
+          <div class="nav-col">
+            <p class="nav-col-head">{col.head}</p>
+            {col.items.map((it) => (
+              <a class="nav-item" href={it.to}><b>{it.name}</b><span>{it.note}</span></a>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+    {NAV.map((n) => (
+      <a class={n.slug === page ? 'active' : undefined} aria-current={n.slug === page ? 'page' : undefined} href={n.href}>{n.label}</a>
     ))}
   </div>
   <div class="nav-right">
@@ -41,7 +74,6 @@ const NAV = [
     </button>
     <GitHubStar />
     <a class="btn btn-quiet nav-desk-cta" href={SIGN_IN}>Sign in</a>
-    <a class="btn nav-desk-cta" href={SIGN_UP}>Sign up</a>
     <a class="btn btn-cta nav-desk-cta" href={QUICKSTART}><span class="corner"></span>Get started <span class="arr">→</span></a>
     <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
       <span></span><span></span><span></span>
@@ -52,9 +84,11 @@ const NAV = [
 <div class="nav-scrim" id="nav-scrim"></div>
 <div class="nav-drawer" id="nav-drawer">
   <div class="nav-drawer-links">
+    <a class={page === 'how-it-works' ? 'active' : undefined} href="/how-it-works">Product</a>
     {NAV.map((n) => (
       <a class={n.slug === page ? 'active' : undefined} aria-current={n.slug === page ? 'page' : undefined} href={n.href}>{n.label}</a>
     ))}
+    <a class={page === 'changelog' ? 'active' : undefined} href="/changelog">Changelog</a>
   </div>
   <div class="nav-drawer-cta">
     <GitHubStar variant="drawer" />
@@ -65,6 +99,10 @@ const NAV = [
 </div>
 
 <script is:inline>
+  // Escape closes the Product menu (it opens on hover or focus, in CSS).
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.activeElement && document.activeElement.closest('.nav-menu')) document.activeElement.blur();
+  });
   // Refresh the build-time star count. Cached for an hour; every storage
   // access is guarded (private mode, blocked storage). On any failure or a
   // rate limit the build-time value is kept, and a missing count stays hidden.

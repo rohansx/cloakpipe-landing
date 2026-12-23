@@ -1,5 +1,6 @@
 ---
-// Hosted alerts & approvals (Team): the demand count for a hosted plane. The
+// Hosted alerts & approvals (Team): the demand count for the planned hosted
+// Cloud services (the Cloud dashboard itself is live in preview, see /cloud). The
 // form posts to the Vercel function at /api/waitlist (api/waitlist.js), which
 // requires a company/org and the "wants hosted alerts/approvals" box, so
 // interest can be counted per organisation. Without JS it is a plain form POST
@@ -10,7 +11,7 @@ import Base from '../layouts/Base.astro';
 
 const title = 'Hosted alerts & approvals (Team) · CloakPipe';
 const description =
-  'The CloakPipe gate is free, self-hosted and MIT-licensed. Hosted alerts and approvals for teams are not built yet: tell us you want them and we will build them when enough teams ask.';
+  'The CloakPipe gate is free, self-hosted and MIT-licensed. The Cloud dashboard is live in preview. Hosted alerts and approval cards for teams are planned: tell us your team wants them.';
 const CONTACT = 'rohan@cloakpipe.co';
 const MAILTO = `mailto:${CONTACT}?subject=CloakPipe%20hosted%20alerts%20and%20approvals`;
 const ROLES = ['Engineering/ML', 'Platform/SRE', 'Security/Compliance', 'Founder/Exec', 'Other'];
@@ -18,12 +19,13 @@ const ROLES = ['Engineering/ML', 'Platform/SRE', 'Security/Compliance', 'Founder
 <Base title={title} description={description} page="waitlist">
   <section class="page-hero">
     <div class="wrap">
-      <div class="eyebrow reveal">Team · not built yet</div>
+      <div class="eyebrow reveal">Team · planned</div>
       <h1 class="reveal" data-d="1">Hosted alerts &amp; approvals (Team): tell us you want it.</h1>
       <p class="lede reveal" data-d="2">
-        The CloakPipe gate is free, self-hosted and MIT-licensed, and it works without an account. A hosted plane
-        for teams would add alerts and an approval inbox on top of it. We have not built it. We will when enough
-        teams ask, so this form counts who wants it, one organisation at a time.
+        The CloakPipe gate is free, self-hosted and MIT-licensed, and it works without an account.
+        CloakPipe Cloud is live in preview at app.cloakpipe.co: sign-in works and a held call can be approved in the dashboard. Hosted Slack and Teams approval cards, alert grouping and routing, the ledger witness and the fleet console are planned. Cloud never carries model or tool traffic.
+        See <a href="/cloud">Cloud</a>. This form counts which teams want the planned services, one organisation at a time.
+        It does not create an account.
       </p>
     </div>
   </section>
@@ -31,15 +33,15 @@ const ROLES = ['Engineering/ML', 'Platform/SRE', 'Security/Compliance', 'Founder
   <section class="section wl" id="join">
     <div class="wrap wl-grid">
       <div class="wl-pitch">
-        <div class="eyebrow">What the Team tier would add</div>
+        <div class="eyebrow">What the planned Team plan adds</div>
         <ul class="wl-list">
           <li>
             <h2>Alerts on denials</h2>
-            <p>When the gate blocks a call, the right channel hears about it: Slack, PagerDuty or your SIEM, with the tool, the agent and the reason.</p>
+            <p>Refusals grouped into issues and routed to the right channel, with escalation and digests. Alert events carry no argument values.</p>
           </li>
           <li>
-            <h2>An approval inbox</h2>
-            <p>Calls that need a human wait in one place. An approval stays bound to the exact call it was given for.</p>
+            <h2>Approval cards in Slack and Teams</h2>
+            <p>Approvers see only the arguments the contract lists and approve or deny in chat. An approval stays bound to the exact call it was given for.</p>
           </li>
         </ul>
         <div class="feature-card wl-oss">
@@ -58,7 +60,7 @@ const ROLES = ['Engineering/ML', 'Platform/SRE', 'Security/Compliance', 'Founder
         <!-- No-JS outcomes, shown with :target after the 303 redirect. -->
         <div class="wl-msg wl-ok" id="wl-joined" tabindex="-1">
           <strong>You're on the list.</strong>
-          <span>Thanks, your vote is counted. We'll email you if we build hosted alerts and approvals.</span>
+          <span>Thanks, your vote is counted. We'll email you when hosted alerts and approval cards are ready to try.</span>
         </div>
         <div class="wl-msg wl-ok" id="wl-already" tabindex="-1">
           <strong>You're already on the list.</strong>
@@ -146,7 +148,7 @@ const ROLES = ['Engineering/ML', 'Platform/SRE', 'Security/Compliance', 'Founder
   .wl-form { display: flex; flex-direction: column; gap: 18px; }
   .wl-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .wl-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-  .wl-field label { font: 500 10.5px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); }
+  .wl-field label { font: 500 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); }
   .wl-req { color: var(--accent); margin-left: 6px; }
   .wl-field input, .wl-field select, .wl-field textarea {
     width: 100%; font: 400 15px var(--sans); color: var(--text);

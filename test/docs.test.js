@@ -1,7 +1,9 @@
-// Docs structure and copy rules for the gate positioning (Oct 2026): the
-// docs describe a self-hosted policy-enforcement gate for agent tool calls,
-// not evaluation certification, a hosted Cloud or a PII proxy. They run in
-// `npm test` with no build, against the Markdown sources.
+// Docs structure and copy rules. Positioning since December 2026: the
+// open-source control plane for AI agents. What ships in v0.15.0 is the
+// self-hosted MCP gate and an LLM proxy that masks personal data; the rest is
+// planned and must say so. The docs do not sell evaluation certification, and
+// they make one statement about CloakPipe Cloud. They run in `npm test` with
+// no build, against the Markdown sources.
 //
 // Every `cloakpipe ...` command shown in the docs is checked against
 // test/fixtures/cli-v0.15.json, the `--help` output of the v0.15.0 binary
@@ -36,7 +38,7 @@ const REMOVED = {
   runtime: '/docs/mcp-gate',
   'audit-pack': '/docs/evidence#audit-pack',
 };
-const NEW_PAGES = ['manifest', 'policy', 'threat-model', 'keys', 'comparison', 'events', 'docker', 'approvals', 'infer', 'prove'];
+const NEW_PAGES = ['manifest', 'policy', 'threat-model', 'keys', 'comparison', 'events', 'docker', 'approvals', 'infer', 'prove', 'roadmap'];
 const ALL_PAGES = ['index', 'quickstart', 'mcp-gate', 'evidence', 'faq', 'integrations', ...NEW_PAGES];
 
 test('certification, evaluation, releases, runtime and audit-pack pages are removed', () => {
@@ -101,22 +103,54 @@ test('docs never sell evaluation or certification', () => {
   }
 });
 
-test('docs make no hosted Cloud claims', () => {
+// The one statement about CloakPipe Cloud (December 2026). The dashboard is
+// live in preview; every other Cloud service is planned; Cloud is never on the
+// path of a call. Before this, the docs said three different things (a "not
+// built" banner, "implements the broker" in the v0.14 notes, "not deployed" in
+// the FAQ), so every page that names Cloud or anything hosted repeats this
+// sentence word for word and links /cloud.
+const CLOUD_STATEMENT =
+  'CloakPipe Cloud is live in preview at app.cloakpipe.co: sign-in works and a held call can be approved in the dashboard. Hosted Slack and Teams approval cards, alert grouping and routing, the ledger witness and the fleet console are planned. Cloud never carries model or tool traffic.';
+const CLOUD_LINK = /\]\(\/cloud\)|href="\/cloud"/;
+// Wording from before the single statement. None of it may sit next to Cloud.
+const OLD_CLOUD_CLAIMS = /not built|not (?:yet )?deployed|coming soon|implements (?:this|the) (?:broker )?protocol/i;
+const namesCloud = (s) => /CloakPipe Cloud/i.test(s) || /(?<!self-)\bhosted\b/i.test(s);
+const flat = (s) => s.replace(/\s+/g, ' ');
+
+test('docs make one statement about CloakPipe Cloud, and no other hosted claim', () => {
   for (const p of [...docPages(), 'src/layouts/Docs.astro', 'src/lib/docs.ts']) {
     const src = read(p);
-    for (const re of [/api\.cloakpipe\.co/, /cpk_/, /badge cloud/, /early access/i, /design partners/i, /release register/, /cloakpipe-cloud/i]) {
-      assert.doesNotMatch(src, re, `${p} matches ${re}`);
+    // "design partners" is allowed on the roadmap only, where it is the gate
+    // that ends phase 1 and not a claim about customers.
+    const banned = [/api\.cloakpipe\.co/, /cpk_/, /badge cloud/, /early access/i, /release register/, /cloakpipe-cloud/i];
+    if (p !== `${DOCS_DIR}/roadmap.md`) banned.push(/design partners/i);
+    for (const re of banned) assert.doesNotMatch(src, re, `${p} matches ${re}`);
+    if (!p.endsWith('.md')) continue;
+    // A Markdown page that names Cloud, or anything hosted, carries the statement in full.
+    if (namesCloud(src)) assert.ok(src.includes(CLOUD_STATEMENT), `${p} names Cloud or a hosted service without the single Cloud statement`);
+    // Every such line links /cloud, says preview or planned, and repeats no older claim.
+    for (const line of src.split('\n').filter(namesCloud)) {
+      const at = `${p}: ${line.trim().slice(0, 120)}`;
+      assert.match(line, CLOUD_LINK, `Cloud or "hosted" without a link to /cloud. ${at}`);
+      assert.match(line, /planned|preview/i, `Cloud or "hosted" without saying preview or planned. ${at}`);
+      assert.doesNotMatch(line, OLD_CLOUD_CLAIMS, `an older Cloud claim. ${at}`);
+      // The preview covers the dashboard only: the planned services never read as live.
+      if (/approval cards|alert (?:grouping|routing)|ledger witness|fleet console/i.test(line)) assert.match(line, /planned/i, `a planned Cloud service without "planned". ${at}`);
     }
-    // CloakPipe Cloud implements the v0.14.0 broker protocol, but it is not
-    // deployed: every line that names it says it is coming, under the Roadmap badge.
-    for (const line of src.split('\n').filter((l) => /CloakPipe Cloud/i.test(l))) {
-      assert.match(line, /badge building/, `${p}: CloakPipe Cloud without the Roadmap badge: ${line.trim().slice(0, 120)}`);
-      assert.match(line, /coming soon|not (?:yet )?deployed|not built/i, `${p}: CloakPipe Cloud without saying it is coming: ${line.trim().slice(0, 120)}`);
-    }
-    // "hosted" may only appear next to a statement that it is not built.
-    for (const line of src.split('\n').filter((l) => /(?<!self-)\bhosted\b/i.test(l))) {
-      assert.match(line, /not built|waitlist|roadmap|badge building/i, `${p}: "hosted" without saying it is not built: ${line.trim().slice(0, 120)}`);
-    }
+  }
+  // The pages that used to disagree all carry it.
+  for (const p of ['index', 'faq', 'approvals', 'events', 'integrations', 'roadmap']) assert.ok(page(p).includes(CLOUD_STATEMENT), `${p}.md carries the Cloud statement`);
+});
+
+test('the docs banner, the waitlist and the changelog intro say the same about Cloud', () => {
+  const layout = read('src/layouts/Docs.astro');
+  assert.match(layout, /<a class="docs-cloud" href="\/cloud">\s*<span class="docs-cloud-label">CloakPipe Cloud: dashboard in preview<\/span>\s*<span class="docs-cloud-cta">Hosted cards and alerts are planned/);
+  assert.doesNotMatch(layout, OLD_CLOUD_CLAIMS, 'the docs banner');
+  for (const p of ['src/pages/waitlist.astro', 'src/pages/changelog.astro']) {
+    const src = flat(read(p));
+    assert.ok(src.includes(CLOUD_STATEMENT), `${p} carries the Cloud statement`);
+    assert.match(src, CLOUD_LINK, `${p} links /cloud`);
+    assert.doesNotMatch(src, /not built|not (?:yet )?deployed|coming soon|if we build/i, `${p} repeats an older Cloud claim`);
   }
 });
 
@@ -150,7 +184,14 @@ test('PII is never the headline of a docs page', () => {
 
 test('the overview leads with the action boundary', () => {
   const src = page('index');
-  assert.ok(src.includes('Model proposes. Code disposes.'));
+  assert.ok(src.includes('Models propose. Rules decide.'));
+  // One framing paragraph and one "what ships, what is planned" paragraph come
+  // first; the action boundary is still the first thing explained, before any heading.
+  const body = src.slice(src.indexOf('\n# '));
+  const [frame, today, boundary] = [body.indexOf('open-source control plane for AI agents'), body.indexOf('**What ships today (v0.15.0):**'), body.indexOf('**action boundary**')];
+  assert.ok(frame > 0 && frame < today && today < boundary && boundary < body.indexOf('\n## '), 'framing, then what ships, then the action boundary, all before the first section');
+  const shipping = body.slice(today, boundary).split('\n\n')[0];
+  for (const s of ['the tool plane', 'MCP gate', 'LLM proxy', '**What is planned:**', '(/docs/roadmap)']) assert.ok(shipping.includes(s), `the status paragraph mentions ${s}`);
   for (const s of ['Declare', 'Enforce', 'Prove', 'cloakpipe.manifest.yaml', 'Cedar', 'What it is not']) assert.ok(src.includes(s), `overview mentions ${s}`);
 });
 
@@ -211,6 +252,8 @@ test('the overview says the latest release is v0.15.0 and explains the badges', 
   assert.match(overview, /<span class="badge next">v0\.15<\/span> new in v0\.15\.0/);
   assert.doesNotMatch(overview, /--path crates\/cloakpipe-cli/, 'no build-from-main instructions');
   assert.match(overview, /<span class="badge building">Roadmap<\/span> planned, not built/);
+  assert.match(overview, /<span class="badge building">Planned · v0\.16<\/span> planned for the release named, not built/);
+  assert.match(overview, /<span class="badge pre">Partial<\/span> some of it works today/);
 });
 
 test('the comparison status row says v0.15.0 is released', () => {
@@ -377,10 +420,10 @@ test('integrations put Claude Code, Cursor and Codex first and label the roadmap
   const hosts = Math.max(at('claude mcp add'), at('.mcp.json'), at('.cursor/mcp.json'), at('~/.codex/config.toml'), at('[mcp_servers.'));
   assert.ok(hosts < at('LangChain'), 'host snippets come before LangChain');
   assert.match(md, /LangChain[\s\S]{0,400}PII/, 'LangChain is described as a PII proxy client');
-  // Webhooks and OTel are new in v0.13.0; hosted alerts are not built.
+  // Webhooks and OTel are new in v0.13.0; hosted alerts are planned.
   assert.match(md, /OpenTelemetry[^\n]*badge oss">v0\.13|badge oss">v0\.13[^\n]*OpenTelemetry/, 'OTel is v0.13');
   assert.match(md, /[Ww]ebhooks[^\n]*badge oss">v0\.13|badge oss">v0\.13[^\n]*[Ww]ebhooks/, 'webhooks are v0.13');
-  assert.match(md, /badge building[^\n]*[Hh]osted alerts/, 'hosted alerts stay roadmap');
+  assert.match(md, /badge building">Planned<[^\n]*[Hh]osted alerts/, 'hosted alerts stay planned');
 });
 
 test('comparison is dated, sourced and names the alternatives', () => {
@@ -388,6 +431,19 @@ test('comparison is dated, sourced and names the alternatives', () => {
   for (const s of ['Agent Governance Toolkit', 'Pipelock', 'observability', 'as of October 2026', 'https://github.com/microsoft/agent-governance-toolkit', 'https://github.com/pipelab-org/pipelock', '## Sources']) {
     assert.ok(md.includes(s), `comparison mentions ${s}`);
   }
+  // The gateways added in December 2026: named, dated, sourced, and honest
+  // that nobody ran them.
+  for (const s of ['Prune', 'DeepInspect', 'Runlayer', 'Agent Control', 'LiteLLM', 'agentgateway', 'AWS AgentCore Policy', 'December 2026', 'https://www.withprune.com', 'https://www.deepinspect.ai', 'https://agentcontrol.dev']) {
+    assert.ok(md.includes(s), `comparison mentions ${s}`);
+  }
+  assert.match(md, /not tested any of these seven products hands-on/);
+  assert.match(md, /None of these products was tested hands-on/);
+  const gateways = md.slice(md.indexOf('## Gateways and control planes'), md.indexOf('## Observability tools'));
+  // An advantage that rests on something unbuilt carries its planned release.
+  for (const row of gateways.split('\n').filter((l) => /^\| \*\*/.test(l) && /key vault|spend caps|cost limits|budgets|single sign-on|decision API|discovery/i.test(l.split('|')[5] ?? ''))) {
+    assert.match(row.split('|')[5], /badge building">Planned · v0\.\d\d</, `planned advantage without its release: ${row.slice(0, 60)}`);
+  }
+  assert.doesNotMatch(md, /migrat/i, 'no migration guides');
 });
 
 test('the changelog page source has the dated v0.12.0 to v0.15.0 releases', () => {
@@ -410,5 +466,6 @@ test('the changelog page source has the dated v0.12.0 to v0.15.0 releases', () =
   assert.match(astro, /^\s*<strong>v0\.15\.0<\/strong> \(24 November 2026\)/m, 'changelog page leads with v0.15.0');
   assert.match(astro, /<strong>v0\.14\.0<\/strong> \(29 October 2026\)/, 'changelog page names v0.14.0');
   assert.match(astro, /<strong>v0\.13\.0<\/strong> \(28 October 2026\)/, 'changelog page names v0.13.0');
-  assert.match(astro, /out of scope/, 'changelog page says older entries describe out-of-scope features');
+  assert.match(astro, /LLM proxy and personal-data masking they describe are back in scope/, 'changelog page says the LLM proxy and masking are back in scope');
+  assert.match(astro, /Evaluation and certification remain out of scope/, 'changelog page says evaluation and certification stay out');
 });

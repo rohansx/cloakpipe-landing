@@ -1,0 +1,314 @@
+---
+// Security. Audience: a reviewer deciding whether to put the gate in front of
+// production agents. The threat rows summarise src/pages/docs/threat-model.md;
+// the build steps and supply-chain status were checked against the core
+// repository (release.yml, ci.yml, publish-crates.sh, SECURITY.md) and the
+// GitHub releases for v0.15.0 and v0.16.0. test/pages.test.js pins the
+// structure, the disclosure contact and every "not yet" statement.
+import Base from '../layouts/Base.astro';
+
+const title = 'Security · CloakPipe';
+const description =
+  'What the CloakPipe gate sees, stores and sends, what it can and cannot stop, how a release is built, commands to verify it yourself, and how to report a vulnerability.';
+
+const ADVISORIES = 'https://github.com/rohansx/cloakpipe/security/advisories/new';
+const tone = (s: string) => (s.startsWith('Shipping') ? 'ship' : s.startsWith('Partial') ? 'part' : 'plan');
+
+const PROTECTS = [
+  { threat: 'A call outside the contract', control: 'Undeclared tools, undeclared arguments and out-of-range values are refused.' },
+  { threat: 'A call aimed at the wrong party', control: 'Arguments are bound to the task, so injected text cannot pick the recipient.' },
+  { threat: 'A risky action with no sign-off', control: 'Needs a signed receipt bound to one exact call, with an expiry.' },
+  { threat: 'A repeated side effect', control: 'An unknown outcome blocks a retry until it is reconciled.' },
+  { threat: 'A tool that changes after review', control: 'Definitions are pinned. A changed tool is hidden and refused.' },
+  { threat: 'Malformed or ambiguous input', control: 'Refused unless read in full, then re-serialized before forwarding.' },
+  { threat: 'An edited record', control: 'Hash chain, signatures and external anchors show tampering offline.' },
+];
+
+const GAPS = [
+  { gap: 'Calls that bypass the gate', note: 'They leave no entry. Wrap every server the agent can reach.' },
+  { gap: 'Harm inside the contract', note: 'An allowed email with bad content goes through. The gate judges the call, not the intent.' },
+  { gap: 'Tool results', note: 'Returned unchanged. Injected text in a result is not detected.' },
+  { gap: 'A tool that was malicious when pinned', note: 'Pinning detects change, not bad faith.' },
+  { gap: 'Tool calls inside model responses', note: 'Not gated today.', status: 'Planned · v0.18' },
+  { gap: 'A compromised host', note: 'It can stop the gate, use the signing key and forge entries not yet anchored.' },
+  { gap: 'Signing keys are files', note: 'KMS and HSM signing.', status: 'Planned · 1.0' },
+  { gap: 'One shared token on the HTTP listener', note: 'Plain HTTP: bind loopback or add TLS. Per-agent credentials.', status: 'Planned · v0.17' },
+  { gap: 'Verifier gaps', note: 'Timestamp-authority revocation and Rekor log consistency are not checked.', status: 'Planned · 1.0' },
+  { gap: 'Shadow mode', note: 'It records and forwards, so it is not protection.' },
+  { gap: 'Sandboxing and egress', note: 'Out of scope. Use OS or container isolation.' },
+];
+
+const FACTS = [
+  { n: 'MIT', l: 'Licence' },
+  { n: 'Ed25519', l: 'Ledger signatures' },
+  { n: '2', l: 'Static Linux targets' },
+  { n: '0', l: 'Third-party reviews' },
+];
+
+const HOLDS = [
+  { k: 'Sees', v: 'Every tool-call argument and every result, in full.' },
+  { k: 'Stores locally', v: 'The ledger (keyed fingerprints, no argument values), the operations store (completed results of side-effecting calls) and its signing key.' },
+  { k: 'Also holds', v: 'The upstream headers and listener token you give it.' },
+  { k: 'Never sends', v: 'Argument values or results to an anchor, a webhook or an OpenTelemetry receiver. All three are off until you turn them on.' },
+];
+
+// From .github/workflows/release.yml and scripts/publish-crates.sh in the core repository.
+const BUILD = [
+  'A pushed v* tag starts the release workflow on GitHub Actions.',
+  'The image is built from the repository Dockerfile and pushed to ghcr.io/rohansx/cloakpipe.',
+  'Static musl binaries for x86_64 and aarch64 are built with cargo build --release --locked.',
+  'Each is packed into a tarball. sha256sum writes a .sha256 file beside it, and both are attached to the GitHub release.',
+  'The tag is checked against the workspace version. Then cargo publish --workspace --locked sends the crates to crates.io.',
+];
+
+const SUPPLY = [
+  { item: 'Committed lock file', status: 'Shipping', note: 'Cargo.lock is in the repository.' },
+  { item: 'Dependency-boundary check in CI', status: 'Shipping', note: 'The default binary may not link the optional model, retrieval or legacy crates.' },
+  { item: 'Static Linux binaries with SHA-256 checksums', status: 'Shipping', note: 'From v0.16.0. The v0.15.0 release has no binary attached.' },
+  { item: 'Sigstore signatures and a software bill of materials', status: 'Planned', note: 'Not yet. Nothing is signed with cosign and no SBOM is published.' },
+  { item: 'cargo-deny and cargo-audit gates', status: 'Planned', note: 'Plus a rule against build scripts that fetch from the network.' },
+  { item: 'Short-lived publishing credentials', status: 'Planned', note: 'crates.io publishing uses a stored token today.' },
+  { item: 'Reproducible builds', status: 'Planned', note: 'For the static binaries, with a verification script.' },
+  { item: 'External security review', status: 'Planned · 1.0', note: 'Not yet commissioned. No third party has reviewed the gate.' },
+];
+
+const DL = 'https://github.com/rohansx/cloakpipe/releases/download';
+// Every cloakpipe command here must exist in test/fixtures/cli-v0.15.json.
+const VERIFY = [
+  {
+    h: 'A release tarball against its checksum',
+    cmd: `V=v0.16.0; F=cloakpipe-$V-x86_64-unknown-linux-musl.tar.gz\ncurl -LO ${DL}/$V/$F\ncurl -LO ${DL}/$V/$F.sha256\nsha256sum -c $F.sha256`,
+    note: 'The checksum comes from the same release, so it catches a damaged download, not a replaced release.',
+  },
+  {
+    h: 'A build from source',
+    cmd: 'cargo install --locked cloakpipe-cli@0.15.0',
+    note: 'Builds from the crates.io source with locked dependencies.',
+  },
+  {
+    h: 'An audit pack',
+    cmd: 'cloakpipe ledger public-key\ncloakpipe verify audit-pack.tar --key <gate public key: 64 hex chars, or a key file>',
+    note: 'Checks chain, signatures, anchors and gaps offline, with no account. Without --key the report says "not pinned".',
+  },
+];
+
+const REVIEW = [
+  { h: 'Is a model in the allow decision?', p: 'No. Contracts and Cedar policy in versioned files decide, with their digests in every entry. The gate is a separate process, outside the agent.' },
+  { h: 'What happens on an error?', p: 'The gate fails closed. An undeclared tool or argument, an evaluation error or a failed ledger write refuses the call.' },
+  { h: 'Where do keys live?', p: 'The signing key is a file on the gate host. Approvers keep their private keys, and the gate holds only the public parts.' },
+  { h: 'What leaves the machine?', p: 'With anchoring on: the hash of each epoch head, its signature and the gate public key. A Rekor entry is public and permanent.' },
+  { h: 'How is the ledger protected?', p: 'Each entry is hash-chained and signed. Epochs are sealed with an RFC 3161 timestamp and a Sigstore Rekor entry.' },
+  { h: 'What does CloakPipe Cloud receive?', p: 'Approval requests with only the arguments a contract lists, and alert events without argument values. CloakPipe Cloud never carries model or tool traffic.' },
+];
+---
+<Base title={title} description={description} page="security">
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="eyebrow">Security</div>
+      <h1>What the gate sees, stores and sends.</h1>
+      <p class="lede">
+        The CloakPipe gate sits between your agent and its tools and reads every tool call. It is a developer
+        preview. No third party has reviewed it.
+      </p>
+      <dl class="cs-facts">
+        {FACTS.map((f) => <div><dt>{f.l}</dt><dd>{f.n}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section cs" id="holds">
+    <div class="wrap">
+      <h2>What it holds</h2>
+      <p>This page covers the gate, <code>cloakpipe mcp-proxy</code>, which you run yourself.</p>
+      <div class="cs-tbl" role="region" aria-label="What the gate sees, stores and sends" tabindex="0">
+        <table>
+          <tbody>
+            {HOLDS.map((r) => <tr><th scope="row">{r.k}</th><td>{r.v}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section cs" id="model">
+    <div class="wrap">
+      <h2>What the gate can and cannot stop</h2>
+      <p>
+        The gate treats the model and everything it reads as untrusted. It trusts the manifest and policy, the task
+        context your orchestrator writes, the approver keys and its own host.
+      </p>
+      <h3 class="cs-sub">It can stop</h3>
+      <div class="cs-tbl" role="region" aria-label="Threats and controls" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Threat</th><th scope="col">Control</th></tr></thead>
+          <tbody>
+            {PROTECTS.map((r) => <tr><th scope="row">{r.threat}</th><td>{r.control}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <h3 class="cs-sub" id="limits">It cannot stop</h3>
+      <p>The gate is one layer.</p>
+      <div class="cs-tbl" role="region" aria-label="What remains unprotected" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Gap</th><th scope="col">What it means</th></tr></thead>
+          <tbody>
+            {GAPS.map((r) => (
+              <tr>
+                <th scope="row">{r.gap}</th>
+                <td>{r.note} {r.status && <span class={`cs-st cs-st-${tone(r.status)}`}>{r.status}</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="cs-note">Full detail: <a href="/docs/threat-model">Threat model</a> · <a href="/docs/keys">Keys</a></p>
+    </div>
+  </section>
+
+  <section class="section cs" id="supply-chain">
+    <div class="wrap">
+      <h2>How a release is built</h2>
+      <ol class="cs-list">
+        {BUILD.map((b) => <li>{b}</li>)}
+      </ol>
+      <p>
+        CI runs on every pushed branch and on pull requests into <code>main</code>: build, tests, Clippy with warnings
+        denied, and an end-to-end verifier run. The release workflow does not run CI again, and its actions are pinned
+        by version tag, not by commit hash.
+      </p>
+      <h3 class="cs-sub">In place, and not yet</h3>
+      <div class="cs-tbl" role="region" aria-label="Supply-chain controls and their status" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Control</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead>
+          <tbody>
+            {SUPPLY.map((r) => (
+              <tr>
+                <th scope="row">{r.item}</th>
+                <td><span class={`cs-st cs-st-${tone(r.status)}`}>{r.status}</span></td>
+                <td>{r.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section cs" id="verify">
+    <div class="wrap">
+      <h2>Verify it yourself</h2>
+      {VERIFY.map((v) => (
+        <div class="cs-verify">
+          <h3>{v.h}</h3>
+          <pre class="cs-code" tabindex="0"><code>{v.cmd}</code></pre>
+          <p>{v.note}</p>
+        </div>
+      ))}
+      <p class="cs-note">Pack format and the standalone verifier: <a href="/docs/evidence">Evidence and verification</a></p>
+    </div>
+  </section>
+
+  <section class="section cs" id="review">
+    <div class="wrap">
+      <h2>What a security review will ask</h2>
+      <div class="cs-cards">
+        {REVIEW.map((c) => (
+          <div class="feature-card">
+            <h3>{c.h}</h3>
+            <p>{c.p}</p>
+          </div>
+        ))}
+      </div>
+      <p class="cs-note">
+        The evidence shows what a gate holding a given key decided, not that every agent action passed through it. It
+        is not a claim of compliance. No security feature is behind a licence: everything that enforces or proves is
+        MIT, and <a href="/cloud">Cloud</a> is optional.
+      </p>
+    </div>
+  </section>
+
+  <section class="section cs" id="report">
+    <div class="wrap">
+      <h2>Report a vulnerability</h2>
+      <p>
+        Report privately through <a href={ADVISORIES}>GitHub Security Advisories</a>. Please do not open a public
+        issue, discussion or pull request.
+      </p>
+      <ul class="cs-list">
+        <li>Include the affected crate, command or format, the version or commit, the impact, and steps to reproduce.</li>
+        <li>We aim to acknowledge reports within a few working days, keep you informed, and credit you in the advisory unless you prefer otherwise.</li>
+        <li>Please allow a reasonable window for a fix before public disclosure.</li>
+        <li>Fixes land on <code>main</code> and in the next tagged release. Older releases are not patched separately.</li>
+      </ul>
+      <p class="cs-note">Policy: <a href="https://github.com/rohansx/cloakpipe/blob/main/SECURITY.md">SECURITY.md</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ponytail: this block is repeated from cloud.astro because page styles
+     must stay out of styles.css; move both to a shared sheet if a third page needs it. */
+  .cs h2 { font-size: clamp(26px, 3.2vw, 38px); margin-bottom: 18px; }
+  .cs p { font-size: 16px; line-height: 1.65; color: var(--text-2); max-width: 760px; margin-bottom: 16px; }
+  .cs strong { color: var(--text); font-weight: 600; }
+  .cs code { font: 500 0.9em var(--mono); color: var(--text); }
+  .cs p a, .cs li a, .cs td a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .cs a:focus-visible, .cs-tbl:focus-visible, .page-hero a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .cs .cs-note { font-size: 14px; color: var(--text-3); margin-top: 18px; }
+
+  .cs-list { margin: 0 0 18px 20px; max-width: 760px; }
+  .cs-list li { font-size: 15px; line-height: 1.6; color: var(--text-2); margin-bottom: 6px; }
+
+  /* The same pills as the home page's .status chips. */
+  .cs-st {
+    display: inline-block; vertical-align: 1px; white-space: nowrap;
+    font: 500 11px/1.5 var(--mono);
+    padding: 2px 9px; border: 1px solid currentColor; border-radius: 999px;
+  }
+  .cs-st-ship { color: var(--accent); }
+  .cs-st-part { color: var(--warn); }
+  .cs-st-plan { color: var(--text-2); border-style: dashed; }
+
+  .cs-tbl { overflow-x: auto; border: 1px solid var(--line); margin: 8px 0; max-width: 1000px; }
+  .cs .wrap > * { min-width: 0; }
+  .cs-tbl table { width: 100%; min-width: 600px; border-collapse: collapse; }
+  .cs-tbl th, .cs-tbl td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 14.5px; line-height: 1.55; color: var(--text-2); }
+  .cs-tbl tbody tr:last-child th, .cs-tbl tbody tr:last-child td { border-bottom: 0; }
+  .cs-tbl thead th { font: 500 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); background: var(--surface); }
+  .cs-tbl tbody th { font-weight: 600; color: var(--text); }
+
+  .cs .cs-sub { font: 600 18px var(--sans); letter-spacing: -0.01em; margin: 32px 0 12px; }
+  .cs-tbl tbody th { min-width: 180px; }
+
+  .cs-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 36px; max-width: 1000px; border: 1px solid var(--line); }
+  .cs-facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; padding: 18px 20px; border-left: 1px solid var(--line); }
+  .cs-facts div:first-child { border-left: 0; }
+  .cs-facts dd { font: 500 26px/1.1 var(--mono); color: var(--text); margin: 0; }
+  .cs-facts dt { font: 500 11px/1.5 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
+
+  .cs-verify { max-width: 1000px; margin-bottom: 28px; }
+  .cs-verify h3 { font: 600 16px var(--sans); margin-bottom: 10px; }
+  .cs-verify p { font-size: 14.5px; margin: 10px 0 0; }
+  .cs-code { overflow-x: auto; border: 1px solid var(--line); border-left: 2px solid var(--accent); background: var(--surface); padding: 14px 16px; }
+  .cs-code code { font: 500 13px/1.7 var(--mono); white-space: pre; }
+  .cs-code:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .cs-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 8px; max-width: 1000px; }
+  .cs-cards .feature-card h3 { font-size: 16px; margin-bottom: 8px; }
+  .cs-cards .feature-card p { font-size: 14px; line-height: 1.55; margin: 0; }
+
+  /* Under 620px each row stacks, so nothing scrolls sideways at 360px. */
+  @media (max-width: 900px) {
+    .cs-cards { grid-template-columns: 1fr; }
+    .cs-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cs-facts div:nth-child(3) { border-left: 0; }
+    .cs-facts div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  }
+  @media (max-width: 620px) {
+    .cs-tbl table { min-width: 0; }
+    .cs-tbl thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .cs-tbl tr { display: block; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    .cs-tbl tbody tr:last-child { border-bottom: 0; }
+    .cs-tbl tbody th, .cs-tbl tbody td { display: block; padding: 2px 0; border: 0; }
+  }
+</style>

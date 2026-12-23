@@ -10,7 +10,7 @@ const { html, source } = await getChangelog();
 const frontmatter = {
   title: 'Changelog',
   eyebrow: 'Reference · Changelog',
-  description: 'Every notable change to CloakPipe, the open-source policy gate for AI-agent tool calls, release by release.',
+  description: 'Every notable change to CloakPipe, the open-source control plane for AI agents, release by release.',
 };
 ---
 <Docs frontmatter={frontmatter}>
@@ -23,7 +23,12 @@ const frontmatter = {
     with pinned tool definitions, signed webhooks (Slack, Discord or generic), OpenTelemetry spans, and a Docker image that
     runs the gate by default. <strong>v0.12.0</strong> (27 October 2026) is the gate release: the single-file manifest,
     Cedar policies, the signed decision ledger, shadow mode, scheduled anchoring and <code>cloakpipe verify</code>. Entries for v0.11.0 and earlier
-    describe the product as it was then, including features that are now out of scope.
+    describe the product as it was then. The LLM proxy and personal-data masking they describe are back in scope.
+    Evaluation and certification remain out of scope.
+  </p>
+  <p class="changelog-lede">
+    CloakPipe Cloud is live in preview at app.cloakpipe.co: sign-in works and a held call can be approved in the dashboard. Hosted Slack and Teams approval cards, alert grouping and routing, the ledger witness and the fleet console are planned. Cloud never carries model or tool traffic.
+    See <a href="/cloud">Cloud</a>.
   </p>
   <div class="changelog">
     <Fragment set:html={html} />
@@ -40,7 +45,7 @@ const frontmatter = {
   .changelog h2 a { color: var(--text) !important; text-decoration: none !important; }
   .changelog h2 a:hover { color: var(--accent) !important; }
   .changelog h3 {
-    font: 500 11px var(--mono); letter-spacing: 0.14em; text-transform: uppercase;
+    font: 500 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
     color: var(--accent); margin: 26px 0 10px;
   }
   .changelog-lede { margin-bottom: 28px; }

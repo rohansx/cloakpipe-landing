@@ -1,9 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import body from '../partials/index.html?raw';
-const title = "CloakPipe · Policy enforcement for AI-agent tool calls";
-const description = "Policy enforcement for teams running AI agents in production. A self-hosted gate between your agents and the tools they call: deny-by-default argument contracts, payload-bound approvals, reconcile-before-retry and a hash-chained decision log you can verify offline. Model proposes. Code disposes.";
+const title = "CloakPipe · Open-source control plane for AI agents";
+const description = "Open-source control plane for AI agents. Every model call and every tool call is identified, authorized by deterministic policy, budgeted, and recorded in a signed ledger anyone can verify offline. One self-hosted Rust binary, MIT. Models propose. Rules decide.";
 ---
 <Base title={title} description={description} page="index">
   <Fragment set:html={body} />
+  <script>import '../scripts/copy-button.js';</script>
 </Base>

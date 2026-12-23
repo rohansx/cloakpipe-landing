@@ -132,14 +132,14 @@ Gating wrappers for LangGraph, CrewAI and the OpenAI Agents SDK are <span class=
 
 ## OpenAI- and Anthropic-compatible LLM proxy
 
-<span class="badge oss">v0.11</span> `cloakpipe start` runs a local proxy for the OpenAI and Anthropic APIs: set your client's base URL to it and personal data in prompts is pseudonymized before it reaches the provider, then restored in responses. It is a PII transform only: it does **not** inspect or gate the tool calls in model responses. Checking `tool_calls` / `tool_use` blocks against the manifest in this proxy is <span class="badge building">Roadmap</span>.
+<span class="badge oss">v0.11</span> `cloakpipe start` runs a local proxy for the OpenAI and Anthropic APIs: set your client's base URL to it and personal data in prompts is pseudonymized before it reaches the provider, then restored in responses. Today it masks personal data only: it does **not** inspect or gate the tool calls in model responses, and it has no keys, model rules or budgets of its own. <span class="badge building">Planned · v0.18</span> Checking `tool_calls` / `tool_use` blocks against the manifest in this proxy. The [roadmap](/docs/roadmap) lists the rest of the planned LLM plane.
 
 ## Events and telemetry
 
 - <span class="badge oss">v0.13</span> Webhooks (HMAC-signed) for denials, approval requests, drift and unknown side effects, as raw JSON or as Slack and Discord messages. See [Alerts & events](/docs/events).
 - <span class="badge oss">v0.13</span> OpenTelemetry spans, one per gate decision, allows included.
 - <span class="badge oss">v0.14</span> Approval requests filed with an approval broker you run, which hands back signed receipts the gate verifies. See [Approvals](/docs/approvals).
-- <span class="badge building">Roadmap</span> Hosted alerts and approvals in Slack, Discord or PagerDuty (grouped issues, routing, approval buttons). This is not built; [tell us on the waitlist](/waitlist) if you want it.
+- <span class="badge building">Planned</span> Hosted alerts and approval cards in Slack and Teams (grouped issues, routing, approval buttons). CloakPipe Cloud is live in preview at app.cloakpipe.co: sign-in works and a held call can be approved in the dashboard. Hosted Slack and Teams approval cards, alert grouping and routing, the ledger witness and the fleet console are planned. Cloud never carries model or tool traffic. See [Cloud](/cloud).
 
 Without any of these, the record of every decision is the [ledger](/docs/evidence), and the gate's log is on stderr, as it was up to v0.12.0.
 

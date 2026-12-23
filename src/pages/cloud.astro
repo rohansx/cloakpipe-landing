@@ -1,0 +1,311 @@
+---
+// Cloud and pricing. Audience: the person who pays. Every status here comes
+// from the product overview (22 Dec 2026) and the core README; prices are
+// untested anchors, so each one is labelled planned (test/pages.test.js pins
+// that, the traffic statement and the MIT pledge).
+import Base from '../layouts/Base.astro';
+
+const title = 'Cloud and pricing · CloakPipe';
+const description =
+  'CloakPipe Cloud never carries model or tool traffic. It hosts approvals, a ledger witness and a fleet view for gates you run yourself. What is live, what is planned, and planned pricing.';
+
+const DESIGN_PARTNER = 'mailto:rohan@cloakpipe.co?subject=CloakPipe%20design%20partner';
+const tone = (s: string) => (s.startsWith('Shipping') ? 'ship' : s.startsWith('Partial') ? 'part' : 'plan');
+
+const SERVICES = [
+  {
+    h: 'A public endpoint for approvals',
+    p: 'Slack and Teams buttons need a server on the internet. Most teams do not want to run and secure one.',
+  },
+  {
+    h: 'A neutral witness',
+    p: 'A record co-signed by an outside party is stronger evidence than one a team signs alone.',
+  },
+  {
+    h: 'One view of many gates',
+    p: 'Each gate is local by design. Seeing and managing a fleet of them needs a central service.',
+  },
+];
+
+const STATUS = [
+  { item: 'Approval protocol, gate side', status: 'Shipping', note: 'Since v0.14.0. The broker protocol is open, and the gate verifies every receipt locally.' },
+  { item: 'Cloud dashboard', status: 'Partial', note: 'Live in preview. Sign-in works, and a held call can be approved there.' },
+  { item: 'Approval cards in Slack and Teams', status: 'Planned', note: 'Approvers see the arguments the contract lists and approve or deny in chat.' },
+  { item: 'Alert grouping and routing', status: 'Planned', note: 'Groups refusals into issues, routes them, escalates and sends digests.' },
+  { item: 'Ledger witness', status: 'Planned', note: 'Co-signs epoch digests. Gate support is planned for 1.0, and anyone can run their own witness.' },
+  { item: 'Fleet console', status: 'Planned', note: 'Policy, keys and budgets across many self-hosted gates.' },
+];
+
+const OSS_NOW = [
+  'MCP gate over stdio and HTTP, with no agent code changes',
+  'Tool contracts, closed by default, with arguments bound to the task',
+  'Cedar policy with per-tool call budgets',
+  'Shadow mode and contract drafting from captured calls',
+  'Tool pinning and drift detection',
+  'Human approvals from the CLI or a broker you run',
+  'Side-effect control with reconcile before retry',
+  'Signed, hash-chained ledger with external anchoring',
+  'Audit pack export and offline verification',
+  'Signed webhooks, OpenTelemetry spans and a JSONL log',
+  'Personal-data masking for model traffic and tool calls',
+  'Attack proof runs against a live agent',
+];
+
+const OSS_PLANNED = [
+  { item: 'Sessions and tasks, loop breaker, MCP discovery', status: 'Planned · v0.16' },
+  { item: 'Virtual keys, roles and a provider key vault', status: 'Planned · v0.17' },
+  { item: 'Token and dollar budgets, tool-call checks on model responses', status: 'Planned · v0.18' },
+  { item: 'Python SDK and a self-hosted Slack approval app', status: 'Planned · v0.18' },
+  { item: 'Kill switch and identity-provider sign-on', status: 'Planned · v0.19' },
+  { item: 'Web console served by the gate', status: 'Planned · v0.20' },
+];
+
+const PLANS = [
+  {
+    name: 'Cloud Team',
+    price: 'Planned, from $49 a month',
+    items: ['Hosted approval cards in Slack and Teams', 'Alert grouping, routing and digests', 'Ledger witness', 'Up to 5 gates', '30 days of history'],
+  },
+  {
+    name: 'Cloud Business',
+    price: 'Planned, about $499 a month',
+    items: ['Fleet console for policy, keys and budgets across gates', 'Single sign-on to the hosted console', 'Approval escalation and quorum', 'Scheduled evidence reports for audits', 'Fleet-wide MCP discovery', 'One year of history'],
+  },
+  {
+    name: 'Enterprise',
+    price: 'Planned, $10,000 to $20,000 a year',
+    items: ['Service-level agreement', 'A private witness', 'Help with your security review', 'Deployment support', 'Custom retention'],
+  },
+];
+
+const BUYERS = [
+  { who: 'Engineering lead at a startup with one or two production agents', plan: 'Team', trigger: 'The first action that needs a human sign-off' },
+  { who: 'Head of platform or security at a company of 200 to 2,000 people', plan: 'Business', trigger: 'More than a handful of gates, or a customer security questionnaire' },
+  { who: 'Compliance or security lead at a regulated company', plan: 'Enterprise', trigger: 'An audit, or a rule that vendors must offer a support contract' },
+];
+---
+<Base title={title} description={description} page="cloud">
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="eyebrow">Cloud and pricing</div>
+      <h1>Hosted services around a gate you run yourself.</h1>
+      <p class="lede">
+        CloakPipe Cloud never carries model or tool traffic. It hosts the three things a self-hosted gate cannot
+        give itself: a public endpoint for approvals, a neutral witness, and one view of many gates.
+      </p>
+      <div class="hero-ctas">
+        <a class="btn btn-lg btn-cta" href="/waitlist">Tell us you want hosted alerts and approvals <span class="arr">→</span></a>
+        <a class="btn btn-lg" href="/docs/quickstart">Run the open-source gate</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section cs">
+    <div class="wrap">
+      <h2>What Cloud is</h2>
+      <div class="cs-cards">
+        {SERVICES.map((s) => (
+          <div class="feature-card">
+            <div class="ix"></div>
+            <h3>{s.h}</h3>
+            <p>{s.p}</p>
+          </div>
+        ))}
+      </div>
+      <h3 class="cs-sub">What Cloud receives</h3>
+      <ul class="cs-list">
+        <li><strong>Approval requests</strong>, with only the arguments a contract lists to be shown.</li>
+        <li><strong>Alert events</strong>, without argument values.</li>
+        <li><strong>Ledger digests</strong>, for the witness to co-sign.</li>
+      </ul>
+      <p>The gate decides every call locally and never waits on Cloud. It works with no account.</p>
+    </div>
+  </section>
+
+  <section class="section cs" id="status">
+    <div class="wrap">
+      <h2>What is live and what is not</h2>
+      <p>
+        The dashboard is live in preview at <a href="https://app.cloakpipe.co">app.cloakpipe.co</a>. The other hosted
+        services are planned, and no paid plan is on sale.
+      </p>
+      <div class="cs-tbl" role="region" aria-label="Status of each Cloud service" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Service</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead>
+          <tbody>
+            {STATUS.map((r) => (
+              <tr>
+                <th scope="row">{r.item}</th>
+                <td><span class={`cs-st cs-st-${tone(r.status)}`}>{r.status}</span></td>
+                <td>{r.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="cs-note">Protocol: <a href="/docs/approvals">Approvals</a>.</p>
+    </div>
+  </section>
+
+  <section class="section cs" id="plans">
+    <div class="wrap">
+      <h2>Plans</h2>
+      <p>The open-source gate is the complete product. Paid plans add hosted services only.</p>
+
+      <article class="cs-oss">
+        <div class="cs-plan-head">
+          <h3>CloakPipe, open source</h3>
+          <p class="cs-price">Free, MIT</p>
+        </div>
+        <p>Everything that enforces or proves. Self-hosted, no account.</p>
+        <div class="cs-oss-cols">
+          <div>
+            <h4><span class="cs-st cs-st-ship">Shipping</span> in v0.15.0</h4>
+            <ul class="cs-list">
+              {OSS_NOW.map((i) => <li>{i}</li>)}
+            </ul>
+          </div>
+          <div>
+            <h4>Planned, and MIT when it ships</h4>
+            <ul class="cs-list cs-list-st">
+              {OSS_PLANNED.map((r) => (
+                <li>{r.item} <span class={`cs-st cs-st-${tone(r.status)}`}>{r.status}</span></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <p class="cs-note"><a href="/docs/quickstart">Quick start</a> · <a href="https://github.com/rohansx/cloakpipe">Source on GitHub</a></p>
+      </article>
+
+      <div class="cs-plans">
+        {PLANS.map((p) => (
+          <article class="cs-plan">
+            <div class="cs-plan-head">
+              <h3>{p.name}</h3>
+              <p class="cs-price">{p.price}</p>
+            </div>
+            <p class="cs-plan-st"><span class="cs-st cs-st-plan">Planned</span> Not on sale</p>
+            <ul class="cs-list">
+              {p.items.map((i) => <li>{i}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+      <p class="cs-note">
+        Planned pricing. These figures are untested and may change before launch. There is no checkout.
+      </p>
+    </div>
+  </section>
+
+  <section class="section cs" id="pledge">
+    <div class="wrap">
+      <h2>The MIT pledge</h2>
+      <p class="cs-pledge">No security feature behind a licence.</p>
+      <p>
+        Enforcement, identity, budgets, approvals, audit export and the console are MIT, today and as each planned
+        item ships. You pay for a server we run, never for a control you need. See <a href="/security">Security</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section cs" id="who">
+    <div class="wrap">
+      <h2>Who Cloud is for</h2>
+      <p>Engineers adopt the gate. The people accountable for what agents do buy Cloud.</p>
+      <div class="cs-tbl" role="region" aria-label="Buyers, plans and triggers" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Buyer</th><th scope="col">Plan</th><th scope="col">What triggers it</th></tr></thead>
+          <tbody>
+            {BUYERS.map((b) => (
+              <tr><th scope="row">{b.who}</th><td>{b.plan}</td><td>{b.trigger}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section cs" id="next">
+    <div class="wrap">
+      <h2>Next step</h2>
+      <p>The waitlist counts demand, one organisation at a time.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-lg btn-cta" href="/waitlist">Tell us you want hosted alerts and approvals <span class="arr">→</span></a>
+        <a class="btn btn-lg" href="https://app.cloakpipe.co/login">Sign in to the preview</a>
+        <a class="btn btn-lg" href="/docs/quickstart">Run the open-source gate</a>
+      </div>
+      <p class="cs-note">
+        <a href={DESIGN_PARTNER}>Running agents in production? Become a design partner</a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ponytail: this block is repeated in security.astro because page styles
+     must stay out of styles.css; move both to a shared sheet if a third page needs it. */
+  .cs h2 { font-size: clamp(26px, 3.2vw, 38px); margin-bottom: 18px; }
+  .cs h3 { font: 600 18px var(--sans); letter-spacing: -0.01em; line-height: 1.25; }
+  .cs h4 { font: 600 14px var(--sans); letter-spacing: 0; line-height: 1.4; margin-bottom: 10px; }
+  .cs p { font-size: 16px; line-height: 1.65; color: var(--text-2); max-width: 760px; margin-bottom: 16px; }
+  .cs strong { color: var(--text); font-weight: 600; }
+  .cs p a, .cs li a, .cs td a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .cs a:focus-visible, .cs-tbl:focus-visible, .page-hero a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .cs .cs-sub { margin: 36px 0 12px; }
+  .cs .cs-note { font-size: 14px; color: var(--text-3); margin-top: 18px; }
+  .cs .hero-ctas { margin: 24px 0 0; }
+
+  .cs-list { margin: 0 0 18px 20px; max-width: 760px; }
+  .cs-list li { font-size: 15px; line-height: 1.6; color: var(--text-2); margin-bottom: 6px; }
+
+  .cs-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 8px; }
+  .cs-cards .feature-card h3 { font-size: 16px; margin-bottom: 8px; }
+  .cs-cards .feature-card p { font-size: 14px; line-height: 1.55; margin: 0; }
+
+  /* The same pills as the home page's .status chips. */
+  .cs-st {
+    display: inline-block; vertical-align: 1px; white-space: nowrap;
+    font: 500 11px/1.5 var(--mono);
+    padding: 2px 9px; border: 1px solid currentColor; border-radius: 999px;
+  }
+  .cs-st-ship { color: var(--accent); }
+  .cs-st-part { color: var(--warn); }
+  .cs-st-plan { color: var(--text-2); border-style: dashed; }
+
+  .cs-tbl { overflow-x: auto; border: 1px solid var(--line); margin: 8px 0; max-width: 1000px; }
+  .cs .wrap > * { min-width: 0; }
+  .cs-tbl table { width: 100%; min-width: 600px; border-collapse: collapse; }
+  .cs-tbl th, .cs-tbl td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 14.5px; line-height: 1.55; color: var(--text-2); }
+  .cs-tbl tbody tr:last-child th, .cs-tbl tbody tr:last-child td { border-bottom: 0; }
+  .cs-tbl thead th { font: 500 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); background: var(--surface); }
+  .cs-tbl tbody th { font-weight: 600; color: var(--text); }
+
+  .cs-oss, .cs-plan { border: 1px solid var(--line); background: var(--surface); padding: 28px; }
+  .cs-oss { border-color: var(--accent); margin-top: 24px; }
+  .cs-oss-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 20px; }
+  .cs-plan-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 12px; }
+  .cs .cs-price { font: 500 13px var(--mono); color: var(--text); margin: 0; }
+  .cs-list-st li { margin-bottom: 10px; }
+  .cs-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+  .cs .cs-plan-st { font-size: 13px; color: var(--text-3); }
+  .cs-plan .cs-list { margin-bottom: 0; }
+
+  .cs .cs-pledge { font-size: clamp(20px, 2.4vw, 26px); line-height: 1.3; color: var(--text); letter-spacing: -0.015em; }
+
+  @media (max-width: 900px) {
+    .cs-cards, .cs-plans, .cs-oss-cols { grid-template-columns: 1fr; }
+    .cs-oss, .cs-plan { padding: 22px 18px; }
+  }
+  @media (max-width: 620px) {
+    .cs .btn, .page-hero .btn { white-space: normal; }
+  }
+
+  /* Under 620px each row stacks, so nothing scrolls sideways at 360px. */
+  @media (max-width: 620px) {
+    .cs-tbl table { min-width: 0; }
+    .cs-tbl thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .cs-tbl tr { display: block; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    .cs-tbl tbody tr:last-child { border-bottom: 0; }
+    .cs-tbl tbody th, .cs-tbl tbody td { display: block; padding: 2px 0; border: 0; }
+  }
+</style>

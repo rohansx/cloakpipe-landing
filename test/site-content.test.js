@@ -101,15 +101,21 @@ test('blog post follows the house rules', () => {
   assert.doesNotMatch(post, /cloakpipe-cloud/);
 });
 
-test('footer and sitemap list the blog', () => {
-  assert.ok(read('src/components/Footer.astro').includes('href="/blog"'), 'footer links /blog');
+test('footer and sitemap list the blog, How it works, Cloud, Security and the roadmap', () => {
+  const footer = read('src/components/Footer.astro');
+  assert.ok(footer.includes('href="/blog"'), 'footer links /blog');
+  for (const p of ['/how-it-works', '/cloud', '/security', '/docs/roadmap']) {
+    assert.ok(footer.includes(`href="${p}"`), `footer links ${p}`);
+    assert.ok(read('public/sitemap.xml').includes(`<loc>https://cloakpipe.co${p}</loc>`), `sitemap lists ${p}`);
+  }
   const sitemap = read('public/sitemap.xml');
   assert.ok(sitemap.includes('<loc>https://cloakpipe.co/blog</loc>'));
   assert.ok(sitemap.includes('<loc>https://cloakpipe.co/blog/agent-cannot-be-its-own-authority</loc>'));
 });
 
 // ---------------------------------------------------------------------------
-// Site cleanup for the "policy gate for agent tool calls" positioning.
+// Site cleanup. Positioning since December 2026: the open-source control
+// plane for AI agents (two planes, one core), with status marked everywhere.
 
 /** Every file under `dir` (relative to the repo root), recursively. */
 function walk(dir) {
@@ -125,11 +131,12 @@ const SOURCE_EXT = /\.(astro|md|mdx|html|ts|js|mjs|css|json|webmanifest|xml|txt)
 const sources = () => ['src', 'public', 'scripts', 'api'].flatMap(walk).filter((p) => SOURCE_EXT.test(p));
 
 // Pages removed from the site and where their old URLs now go.
-// Temporary (302) where the destination will change once the new pages ship.
+// /pricing now lands on Cloud and pricing, /trust on Security. Still temporary
+// (302): either may get a page of its own again, and /platform has no successor yet.
 const REMOVED = {
-  pricing: { to: '/', permanent: false },
+  pricing: { to: '/cloud', permanent: false },
   platform: { to: '/', permanent: false },
-  trust: { to: '/', permanent: false },
+  trust: { to: '/security', permanent: false },
   integrations: { to: '/docs/integrations', permanent: true },
   playground: { to: '/', permanent: true },
   dashboard: { to: '/', permanent: true },
@@ -205,8 +212,10 @@ test('sitemap lists only pages that exist', () => {
 });
 
 // Retired positioning. Nothing may use these phrases (PENDING_DOCS is the
-// escape hatch for a page being rewritten; keep it empty).
-const BANNED = [/reliability layer/i, /Evaluate · Certify/i, /privacy proxy/i, /control plane/i];
+// escape hatch for a page being rewritten; keep it empty). "Control plane" was
+// on this list until December 2026; it is now the category the site uses, so
+// it is pinned by the tagline test below instead.
+const BANNED = [/reliability layer/i, /Evaluate · Certify/i, /privacy proxy/i];
 const PENDING_DOCS = new Set([]);
 // The vendored changelog is a verbatim copy of the core repository's release
 // history, which may name the retired positioning to say what changed (v0.12.0:
@@ -222,7 +231,7 @@ test('banned phrases are absent from the site', () => {
   }
 });
 
-const TAGLINE = 'Policy enforcement for AI-agent tool calls';
+const TAGLINE = 'Open-source control plane for AI agents';
 
 test('the tagline is consistent across chrome, meta, manifest and the icon script', () => {
   assert.ok(read('src/components/Footer.astro').includes(TAGLINE), 'footer');
@@ -234,10 +243,31 @@ test('the tagline is consistent across chrome, meta, manifest and the icon scrip
   assert.match(read('src/pages/index.astro'), new RegExp(`const title = "CloakPipe · ${TAGLINE}"`));
 });
 
-test('nav: Docs, Blog, Changelog and GitHub; primary CTA is Get started', () => {
+test('nav: a Product menu, then Docs, Security, Pricing and Blog; primary CTA is Get started', () => {
   const nav = read('src/components/Nav.astro');
   const labels = [...nav.matchAll(/\{ label: '([^']+)', href: '([^']+)'/g)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(labels, [['Docs', '/docs'], ['Blog', '/blog'], ['Changelog', '/changelog']]);
+  assert.deepEqual(labels, [['Docs', '/docs'], ['Security', '/security'], ['Pricing', '/cloud'], ['Blog', '/blog']]);
+  // One NAV list renders both the desktop links and the drawer.
+  assert.equal(nav.match(/NAV\.map\(/g).length, 2, 'desktop and drawer both render NAV');
+  // The Product menu names what the product does; every item has a one-line note and a real target.
+  const items = [...nav.matchAll(/\{ name: '([^']+)', to: '([^']+)', note: '([^']+)' \}/g)];
+  assert.ok(items.length >= 6, 'Product menu items');
+  for (const name of ['Tool gate', 'Model gateway', 'Approvals', 'Evidence ledger']) assert.ok(items.some((m) => m[1] === name), name);
+  for (const [, , to] of items) assert.match(to, /^\/(docs\/[a-z-]+|#[a-z]+|how-it-works(#[a-z-]+)?)$/, `menu target ${to}`);
+  // The model plane and budgets are explained on the architecture page, under anchors of their own.
+  const target = (name) => items.find((m) => m[1] === name)?.[2];
+  assert.equal(target('How it works'), '/how-it-works');
+  assert.equal(target('Model gateway'), '/how-it-works#model-gateway');
+  assert.equal(target('Budgets and limits'), '/how-it-works#budgets');
+  assert.equal(nav.match(/\{ head: '/g).length, 3, 'the Product menu keeps three columns');
+  assert.match(nav, /href="\/how-it-works">Product</, 'the drawer Product link opens the architecture page');
+  const page = read('src/pages/how-it-works.astro');
+  for (const [, , to] of items) {
+    const anchor = to.match(/^\/how-it-works#(.+)$/);
+    if (anchor) assert.ok(page.includes(`id="${anchor[1]}"`), `${to} exists on the page`);
+  }
+  assert.match(nav, /class="nav-menu-btn"[^>]*aria-haspopup="true"[^>]*>Product/);
+  assert.match(nav, /href="\/changelog">Changelog</, 'the changelog stays reachable from the drawer');
   assert.match(nav, /href=\{QUICKSTART\}[^>]*>[\s\S]*?Get started/);
   assert.match(nav, /const QUICKSTART = '\/docs\/quickstart'/);
   assert.doesNotMatch(nav, /Join the waitlist/);
@@ -260,16 +290,15 @@ test('CI runs the unit tests and the site build on pull requests', () => {
   assert.match(wf, /npm run test:site/);
 });
 
-test('nav: Sign in and Sign up go to the Cloud dashboard, on desktop and in the drawer', () => {
+test('nav: Sign in goes to the Cloud dashboard; Sign up is in the drawer only, so the desktop bar has one primary button', () => {
   const nav = read('src/components/Nav.astro');
   assert.match(nav, /const SIGN_IN = 'https:\/\/app\.cloakpipe\.co\/login'/);
   assert.match(nav, /const SIGN_UP = 'https:\/\/app\.cloakpipe\.co\/signup'/);
   const desk = nav.slice(nav.indexOf('<div class="nav-right">'), nav.indexOf('</nav>'));
   const drawer = nav.slice(nav.indexOf('<div class="nav-drawer-cta">'), nav.indexOf('<script'));
-  for (const [where, html] of [['desktop', desk], ['drawer', drawer]]) {
-    assert.match(html, /href=\{SIGN_IN\}[^>]*>Sign in</, `${where} Sign in`);
-    assert.match(html, /href=\{SIGN_UP\}[^>]*>Sign up</, `${where} Sign up`);
-  }
+  assert.match(desk, /class="btn btn-quiet nav-desk-cta" href=\{SIGN_IN\}>Sign in</);
+  assert.doesNotMatch(desk, /SIGN_UP/, 'no Sign up button beside Get started');
+  assert.match(drawer, /href=\{SIGN_IN\}[^>]*>Sign in</);
+  assert.match(drawer, /href=\{SIGN_UP\}[^>]*>Sign up</);
   assert.ok(desk.indexOf('href={SIGN_IN}') < desk.indexOf('href={QUICKSTART}'), 'Get started stays the last, primary CTA');
-  assert.match(desk, /class="btn btn-quiet nav-desk-cta" href=\{SIGN_IN\}/);
 });

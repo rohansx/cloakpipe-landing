@@ -1,0 +1,317 @@
+---
+// Architecture page. Audience: a CTO who wants more than the home page gives.
+// It describes the complete product in the present tense, with no status
+// labels (the owner's call, December 2026). The stage order and every refusal
+// reason come from docs/mcp-gate.md and docs/approvals.md, and
+// test/how-it-works.test.js pins the anchors the navigation links to.
+import Base from '../layouts/Base.astro';
+
+const title = 'How CloakPipe works · CloakPipe';
+const description =
+  'The path of one agent call through CloakPipe: contract, Cedar policy, budgets, approval and a signed ledger entry. Two planes, one shared core, and code that makes every allow decision.';
+
+const GITHUB = 'https://github.com/rohansx/cloakpipe';
+---
+<Base title={title} description={description} page="how-it-works">
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="eyebrow">Architecture</div>
+      <h1>How CloakPipe works</h1>
+      <p class="lede">
+        CloakPipe sits between your agents and the tools and models they reach. Every call is checked against
+        rules written in plain code. Code makes the allow decision, never a model.
+      </p>
+    </div>
+  </section>
+
+  <section class="section hw" id="path">
+    <div class="wrap hw-grid">
+      <div class="hw-head">
+        <h2>The path of one call</h2>
+        <p>
+          The gate takes each tool call through these stages in order. The first refusal wins, and a stage that
+          cannot decide refuses.
+        </p>
+      </div>
+      <div>
+        <ol class="hw-path">
+          <li>
+            <div><h3>Identify</h3><p>The key says who is calling. The session ties the call to a task.</p></div>
+          </li>
+          <li>
+            <div><h3>Contract</h3><p>The contract must declare the tool. It is closed by default.</p></div>
+            <p class="hw-codes"><code>undeclared_tool</code></p>
+          </li>
+          <li>
+            <div><h3>Arguments</h3><p>Only listed arguments pass. A value can be bound to the task, such as the ticket's customer.</p></div>
+            <p class="hw-codes"><code>undeclared_argument</code> <code>argument_invalid</code> <code>scope_mismatch</code></p>
+          </li>
+          <li>
+            <div><h3>Policy</h3><p>Cedar policy covers what one call cannot show: rate limits, tiers and time windows.</p></div>
+            <p class="hw-codes"><code>policy_denied</code></p>
+          </li>
+          <li>
+            <div><h3>Budgets</h3><p>Token, dollar, call and step budgets are checked before anything is spent.</p></div>
+          </li>
+          <li>
+            <div><h3>Approval</h3><p>If the contract or policy holds the call, it needs a signed receipt.</p></div>
+            <p class="hw-codes"><code>approval_required</code> <code>approval_denied</code></p>
+          </li>
+          <li>
+            <div><h3>Side effects</h3><p>A write runs once. A retry of an unsettled attempt is refused until someone reconciles it.</p></div>
+            <p class="hw-codes"><code>reconcile_before_retry</code></p>
+          </li>
+          <li>
+            <div><h3>Record, then forward</h3><p>The decision is written to the ledger first. If that fails, the call is not forwarded.</p></div>
+            <p class="hw-codes"><code>fail_closed</code></p>
+          </li>
+        </ol>
+        <div class="hw-out">
+          <p class="hw-allow"><b>Allowed</b> Forwarded as the agent sent it.</p>
+          <p class="hw-deny"><b>Refused</b> The agent gets the reason. The tool never sees the call.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section hw" id="planes">
+    <div class="wrap">
+      <div class="hw-head hw-head-wide">
+        <h2>Two planes, one core</h2>
+        <p>
+          Agents call tools and call models. Each has a plane. Both hand every call to the same decision pipeline
+          and write to one ledger.
+        </p>
+      </div>
+      <figure class="hw-fig" aria-label="Architecture: agents and apps reach the LLM plane and the tool plane. The LLM plane is an OpenAI- and Anthropic-compatible gateway with virtual keys, a key vault, model rules and checks on the tool calls in responses. The tool plane is an MCP proxy with contracts, tool pins, side-effect operations and approvals. Both planes hand every call to one decision pipeline, where code decides. The pipeline reads the shared core, which holds identity and sessions, contracts and Cedar policy, budgets and loop limits, and the vault and masking. Every decision is written to one signed, hash-chained evidence ledger.">
+        <p class="hw-node">Agents and apps</p>
+        <div class="hw-links" aria-hidden="true"><i></i><i></i></div>
+        <div class="hw-pair">
+          <div class="hw-group" id="model-gateway">
+            <p class="hw-h">LLM plane <span>OpenAI- and Anthropic-compatible gateway</span></p>
+            <ul class="hw-parts">
+              <li><b>Virtual keys</b> Apps hold a CloakPipe key you can scope, cap and revoke.</li>
+              <li><b>Key vault</b> Provider keys stay encrypted in the gate and never reach app code.</li>
+              <li><b>Model rules</b> A key calls only the models its policy names, within context and output caps.</li>
+              <li><b>Tool calls in responses</b> Checked against the same contract before the app sees them.</li>
+            </ul>
+          </div>
+          <div class="hw-group">
+            <p class="hw-h">Tool plane <span>MCP proxy over stdio and HTTP</span></p>
+            <ul class="hw-parts">
+              <li><b>Contracts</b> Declared tools and arguments. Everything else is refused.</li>
+              <li><b>Tool pins</b> A tool whose definition changed after review is hidden and refused.</li>
+              <li><b>Side-effect operations</b> Each write is tracked, so a retry cannot run it twice.</li>
+              <li><b>Approvals</b> Held calls wait for a person.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="hw-links hw-go" aria-hidden="true"><i></i><i></i></div>
+        <div class="hw-group hw-gate">
+          <p class="hw-h">Decision pipeline <span>code decides, never a model</span></p>
+        </div>
+        <div class="hw-links hw-one hw-go" aria-hidden="true"><i></i></div>
+        <div class="hw-group">
+          <p class="hw-h">Shared core</p>
+          <ul class="hw-parts hw-four">
+            <li><b>Identity and sessions</b> One session links an agent's model calls and tool calls to a task.</li>
+            <li><b>Contracts and Cedar policy</b> One set of rules for both planes.</li>
+            <li id="budgets"><b>Budgets and loop limits</b> Token, dollar and call budgets per key, agent, task and team. A loop breaker stops a session that repeats a call or passes its step limit.</li>
+            <li><b>Vault and masking</b> Personal data is swapped for reversible tokens before it leaves.</li>
+          </ul>
+        </div>
+        <div class="hw-links hw-one hw-go" aria-hidden="true"><i></i></div>
+        <div class="hw-group hw-ledger">
+          <p class="hw-h">Evidence ledger <span>signed, hash-chained</span></p>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section hw" id="approvals">
+    <div class="wrap hw-grid">
+      <div class="hw-head">
+        <h2>Approvals</h2>
+        <p>A held call stays refused until a person approves it.</p>
+      </div>
+      <div class="hw-cols">
+        <div>
+          <h3>One exact call</h3>
+          <p>The approver signs a receipt for the tool, the arguments and the contract version. Change one argument and the receipt no longer matches.</p>
+        </div>
+        <div>
+          <h3>Where people approve</h3>
+          <p>From the CLI, a broker you run, Slack or Teams. Approvers see only the arguments the contract lists.</p>
+        </div>
+        <div>
+          <h3>Time-limited</h3>
+          <p>A receipt expires, after 15 minutes unless the contract says otherwise. The gate checks each one against approver keys you pinned.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section hw" id="ledger">
+    <div class="wrap hw-grid">
+      <div class="hw-head">
+        <h2>The ledger</h2>
+        <p>Every decision is one signed entry.</p>
+      </div>
+      <div class="hw-ledger-grid">
+        <figure class="hw-entry">
+<pre>{`{
+  "seq": 1,
+  "tool": "send_email",
+  "decision": "deny",
+  "reason": "scope_mismatch",
+  "prev_hash": "8234f9f5…",
+  "entry_hash": "290a7223…",
+  "sig": "c178e976…"
+}`}</pre>
+          <figcaption>One entry, abridged.</figcaption>
+        </figure>
+        <dl class="hw-facts">
+          <div><dt>Contents</dt><dd>The time, tool, decision, reason, task and policy digest. Never argument values or results.</dd></div>
+          <div><dt>Hash-chained</dt><dd>Each entry carries the hash of the one before. Editing or removing one breaks the chain.</dd></div>
+          <div><dt>Signed</dt><dd>The gate signs each entry with its Ed25519 key.</dd></div>
+          <div><dt>Anchored</dt><dd>Batches are timestamped by an RFC 3161 authority and logged in Sigstore Rekor.</dd></div>
+          <div><dt>Verified offline</dt><dd>An auditor checks one exported file with a standalone verifier, without trusting you.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section hw" id="runs">
+    <div class="wrap hw-grid">
+      <div class="hw-head">
+        <h2>Where it runs</h2>
+      </div>
+      <div class="hw-prose">
+        <p>
+          One binary or one Docker image, on your machines. Agents connect over stdio or HTTP, and one gate can front
+          several MCP servers.
+        </p>
+        <p>
+          Nothing leaves the machine unless you turn it on: anchoring sends hashes, alerts go to your webhooks, and
+          an approval broker gets the request. CloakPipe Cloud never carries model or tool traffic.
+        </p>
+        <p class="hw-more"><a href="/docs/quickstart">Quick start</a><a href="/security">Security</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section hw" id="start">
+    <div class="wrap">
+      <h2>Run one call through it</h2>
+      <p>MIT licensed. The quick start takes a few minutes.</p>
+      <div class="hw-ctas">
+        <a class="btn btn-lg btn-cta" href="/docs/quickstart">Get started <span class="arr">→</span></a>
+        <a class="btn btn-lg btn-gh" href={GITHUB} aria-label="CloakPipe on GitHub"><svg class="gh-mark" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Green marks the decision path and allowed outcomes; red marks refusals.
+     Everything else is neutral, on 1px lines. */
+  .hw { --go: color-mix(in srgb, var(--accent) 55%, transparent); --no: color-mix(in srgb, var(--danger) 55%, transparent); }
+  .hw [id], .hw[id] { scroll-margin-top: 88px; }
+  .hw h2 { font-size: clamp(26px, 3.2vw, 38px); font-weight: 500; letter-spacing: -0.025em; line-height: 1.1; margin-bottom: 16px; }
+  .hw h3 { font: 500 17px/1.3 var(--sans); letter-spacing: -0.01em; color: var(--text); margin-bottom: 6px; }
+  .hw p, .hw dd { font-size: 15.5px; line-height: 1.6; color: var(--text-2); }
+  .hw a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .hw-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 64px; align-items: start; }
+  .hw-head p { max-width: 420px; }
+  .hw-head-wide { margin-bottom: 40px; }
+  .hw-head-wide p { max-width: 620px; }
+
+  /* ---------- the path of one call ---------- */
+  .hw-path { list-style: none; counter-reset: stage; }
+  .hw-path li {
+    counter-increment: stage; position: relative;
+    display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 4px 32px; align-items: start;
+    padding: 0 0 28px 52px; min-height: 28px;
+  }
+  .hw-path li::before {
+    content: counter(stage, decimal-leading-zero); position: absolute; left: 0; top: -2px; z-index: 1;
+    width: 28px; height: 28px; display: grid; place-items: center;
+    border: 1px solid var(--go); border-radius: 50%; background: var(--bg);
+    font: 500 11px var(--mono); color: var(--accent);
+  }
+  .hw-path li::after { content: ''; position: absolute; left: 14px; top: 26px; bottom: -2px; width: 1px; background: var(--go); }
+  .hw-path p { max-width: 520px; }
+  .hw-codes { display: flex; flex-direction: column; gap: 2px; padding-top: 2px; }
+  .hw-codes code { font: 400 12.5px/1.6 var(--mono); color: var(--danger); overflow-wrap: anywhere; }
+  .hw-codes code::before { content: '\2715\00a0'; }
+  .hw-out { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .hw-out p { padding: 14px 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); font-size: 14.5px; }
+  .hw-out b { display: block; margin-bottom: 4px; font: 500 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+  .hw-out .hw-allow { border-color: var(--go); }
+  .hw-out .hw-allow b { color: var(--accent); }
+  .hw-out .hw-deny { border-color: var(--no); }
+  .hw-out .hw-deny b { color: var(--danger); }
+
+  /* ---------- two planes, one core: the home page figure, in full ---------- */
+  .hw-fig { margin: 0; }
+  .hw-node, .hw-group { border: 1px solid var(--line); border-radius: 4px; padding: 16px; }
+  .hw-node { text-align: center; font: 400 13px var(--mono); color: var(--text-3); }
+  .hw-group { background: var(--surface); }
+  .hw-gate { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--bg)); padding: 20px 16px; }
+  .hw-ledger { border-color: var(--go); }
+  .hw-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  .hw-links { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; height: 24px; }
+  .hw-links.hw-one { grid-template-columns: 1fr; }
+  .hw-links i { width: 1px; background: var(--text-4); justify-self: center; }
+  .hw-links.hw-go i { background: var(--go); }
+  .hw-fig .hw-h {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; margin-bottom: 12px;
+    font: 500 11px/1.5 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text);
+  }
+  .hw-h span { font-size: 12.5px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--text-3); }
+  .hw-gate .hw-h span, .hw-ledger .hw-h span { color: var(--accent); }
+  .hw-fig .hw-h:last-child { margin-bottom: 0; }
+  .hw-parts { list-style: none; display: grid; gap: 8px; }
+  .hw-parts.hw-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hw-parts li { padding: 12px 14px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface-2); font-size: 14px; line-height: 1.5; color: var(--text-2); }
+  .hw-parts b { display: block; margin-bottom: 2px; font-weight: 500; color: var(--text); }
+
+  /* ---------- approvals ---------- */
+  .hw-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hw-cols > div { padding: 0 28px; border-left: 1px solid var(--line); }
+  .hw-cols > div:first-child { padding-left: 0; border-left: 0; }
+
+  /* ---------- the ledger ---------- */
+  .hw-ledger-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; align-items: start; }
+  .hw-entry { margin: 0; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
+  .hw-entry pre { margin: 0; padding: 18px 20px; font: 400 13px/1.7 var(--mono); color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .hw-entry figcaption { padding: 10px 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--text-3); }
+  .hw-facts > div { padding: 14px 0; border-top: 1px solid var(--line); }
+  .hw-facts > div:first-child { padding-top: 0; border-top: 0; }
+  .hw-facts dt { margin-bottom: 4px; font: 500 15.5px var(--sans); color: var(--text); }
+
+  /* ---------- where it runs, and the close ---------- */
+  .hw-prose p { max-width: 680px; margin-bottom: 16px; }
+  .hw .hw-more { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 24px 0 0; }
+  .hw-more a { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .hw-more a:hover { color: var(--accent); }
+  .hw-more a::after { content: '\00a0\2192'; color: var(--text-3); }
+  .hw-ctas { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 28px; }
+
+  @media (max-width: 1000px) {
+    .hw-grid, .hw-ledger-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .hw-head p { max-width: 620px; }
+    .hw-parts.hw-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .hw-path li { grid-template-columns: minmax(0, 1fr); padding-left: 44px; }
+    .hw-codes { flex-direction: row; flex-wrap: wrap; gap: 0 16px; }
+    .hw-out, .hw-pair, .hw-cols, .hw-parts.hw-four { grid-template-columns: minmax(0, 1fr); }
+    .hw-links { grid-template-columns: 1fr; }
+    .hw-links i + i { display: none; }
+    .hw-cols > div, .hw-cols > div:first-child { padding: 20px 0 0; margin-top: 20px; border-left: 0; border-top: 1px solid var(--line); }
+    .hw-cols > div:first-child { padding-top: 0; margin-top: 0; border-top: 0; }
+    .hw .btn { white-space: normal; }
+  }
+</style>

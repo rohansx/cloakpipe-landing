@@ -14,8 +14,10 @@ description: Route a call that needs approval to a human through an approval bro
 | Conditional approval (`approval.when`, `approvers`, `ttl`) and Cedar `@approval` | <span class="badge oss">v0.12</span> |
 | The `approval.requested` event, to your webhook ([Alerts & events](/docs/events)) | <span class="badge oss">v0.13</span> |
 | Approvals through a broker: `approval.show`, `--approvals-url`, `cloakpipe approvals keys`, `approval_denied` | <span class="badge oss">v0.14</span> |
-| CloakPipe Cloud as a broker, with approval cards in Slack | <span class="badge building">Roadmap</span> coming soon, not deployed yet |
-| Approve with an edit (an approver changing an argument) | <span class="badge building">Roadmap</span> |
+| CloakPipe Cloud: a held call can be approved in the dashboard, in preview. See [Cloud](/cloud) | <span class="badge pre">Partial</span> |
+| A reference broker you run yourself, with a Slack app | <span class="badge building">Planned · v0.18</span> |
+| Approval cards in Slack and Teams from CloakPipe Cloud, planned. See [Cloud](/cloud) | <span class="badge building">Planned</span> |
+| Approve with an edit (an approver changing an argument) | <span class="badge building">Planned · v0.21</span> |
 
 ## How it works
 
@@ -34,7 +36,7 @@ description: Route a call that needs approval to a human through an approval bro
 
 The broker holds the approver keys, so it can approve whatever the manifest and the Cedar policy already allow. It can never widen them, every receipt names its approver, and a broker you stop trusting is revoked by removing its keys from `--approver-key`. See [Keys](/docs/keys#approver-keys-held-by-a-broker) and the [threat model](/docs/threat-model).
 
-<span class="badge building">Roadmap</span> CloakPipe Cloud is a broker that implements this protocol, with approval cards in Slack: coming soon, not deployed yet. Until then, run your own broker or approve by hand; if you want the hosted one, [tell us on the waitlist](/waitlist).
+CloakPipe Cloud is live in preview at app.cloakpipe.co: sign-in works and a held call can be approved in the dashboard. Hosted Slack and Teams approval cards, alert grouping and routing, the ledger witness and the fleet console are planned. Cloud never carries model or tool traffic. See [Cloud](/cloud). The gate works the same with a broker you run yourself or with receipts signed by hand.
 
 ## `approval.show`
 

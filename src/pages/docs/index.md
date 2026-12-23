@@ -1,14 +1,16 @@
 ---
 layout: ../../layouts/Docs.astro
 title: Overview
-description: CloakPipe is a self-hosted gate on AI agent tool calls. It refuses out-of-contract actions, asks a human when policy says so, and leaves evidence anyone can verify offline.
+description: CloakPipe is the open-source control plane for AI agents. Today it is a self-hosted gate that checks every agent tool call against a contract and records it in a signed ledger. The same rules are planned for model calls.
 ---
 
 # CloakPipe documentation
 
-**Model proposes. Code disposes.** An agent's model decides which tool to call and with what arguments. CloakPipe sits between the agent and its tools, checks every call against rules you wrote down, and only lets through the calls those rules allow. It runs on your machines as one binary, `cloakpipe`, and is MIT-licensed.
+**Models propose. Rules decide.** CloakPipe is the open-source control plane for AI agents: one self-hosted, MIT-licensed binary, `cloakpipe`, that checks what an agent does against rules written in plain code and records every decision in a signed ledger. It has two traffic planes on one shared core: the tool plane for MCP tool calls and the LLM plane for model calls. No model or classifier ever makes the allow decision.
 
-CloakPipe does three jobs at the **action boundary**, the point where a model's text becomes a side effect:
+**What ships today (v0.15.0):** the tool plane, which is the MCP gate these pages document, and an OpenAI- and Anthropic-compatible LLM proxy that masks personal data in model traffic and does not yet apply policy to it. **What is planned:** policy, keys, budgets and tool-call checks on the LLM proxy, per-agent identity, a server registry and kill switch, and a console. Each planned item carries its release on the [roadmap](/docs/roadmap), and the plan may change.
+
+An agent's model decides which tool to call and with what arguments. The gate sits between the agent and its tools, checks every call against rules you wrote down, and only lets through the calls those rules allow. It does three jobs at the **action boundary**, the point where a model's text becomes a side effect:
 
 - **Stop** a tool call that is out of contract: an undeclared tool, an undeclared argument, an email to an address the task never mentioned, a refund over the limit.
 - **Ask a human** when policy says a call needs approval, and let through only the exact call that was approved.
@@ -33,7 +35,9 @@ The latest release is **v0.15.0** (24 November 2026): a [GitHub release](https:/
 - <span class="badge oss">v0.13</span> since v0.13, and still in v0.15.0.
 - <span class="badge oss">v0.14</span> since v0.14, and still in v0.15.0.
 - <span class="badge next">v0.15</span> new in v0.15.0: not in the 0.14.0 crates or the 0.14.0 image.
-- <span class="badge building">Roadmap</span> planned, not built.
+- <span class="badge building">Roadmap</span> planned, not built. No release is assigned.
+- <span class="badge building">Planned · v0.16</span> planned for the release named, not built. Release numbers are proposals and may change; the [roadmap](/docs/roadmap) lists them all.
+- <span class="badge pre">Partial</span> some of it works today; the row says which part.
 
 | Capability | Status |
 |---|---|
@@ -52,9 +56,15 @@ The latest release is **v0.15.0** (24 November 2026): a [GitHub release](https:/
 | Approvals through a broker you run: `approval.show`, `--approvals-url`, `cloakpipe approvals keys`, `approval_denied`, an open signed protocol, receipts verified locally. See [Approvals](/docs/approvals) | <span class="badge oss">v0.14</span> |
 | A draft manifest from the calls an agent really makes: `mcp-proxy --capture` in shadow mode, `cloakpipe infer`, and `infer --diff` for drift in CI. See [Drafting a contract](/docs/infer) | <span class="badge next">v0.15</span> |
 | Attack proof against a live agent: `cloakpipe prove` runs an attack pack with the gate off and on, in a local, Docker or E2B sandbox, with an HTML and JSON report and a verified audit pack per run. See [Attack proof](/docs/prove) | <span class="badge next">v0.15</span> |
-| Tool-call checks in the OpenAI/Anthropic-compatible LLM proxy | <span class="badge building">Roadmap</span> |
-| Replay of a candidate manifest; approve with an edit | <span class="badge building">Roadmap</span> |
-| A hosted plane on top of the events (grouped alerts, routing, approval cards in Slack, digests): CloakPipe Cloud, a hosted broker, is coming soon and not deployed yet. Nothing is sent to a hosted service unless you configure a webhook or a broker | <span class="badge building">Roadmap</span> |
+| An OpenAI- and Anthropic-compatible LLM proxy (`cloakpipe start`) that masks personal data in model traffic, with streaming. See [Integrations](/docs/integrations#openai--and-anthropic-compatible-llm-proxy) | <span class="badge oss">v0.11</span> |
+| Sessions and tasks set by the orchestrator, call and step budgets, a loop breaker, MCP discovery, signed releases | <span class="badge building">Planned · v0.16</span> |
+| Per-agent gate keys and roles, a provider key vault, a model allowlist | <span class="badge building">Planned · v0.17</span> |
+| Token and dollar budgets, and tool-call checks on model responses in the LLM proxy | <span class="badge building">Planned · v0.18</span> |
+| A server registry, a kill switch, streaming to HTTP agents, identity-provider tokens | <span class="badge building">Planned · v0.19</span> |
+| A web console served by the gate | <span class="badge building">Planned · v0.20</span> |
+| Approve with an edit | <span class="badge building">Planned · v0.21</span> |
+| Replay of a candidate manifest | <span class="badge building">Roadmap</span> |
+| CloakPipe Cloud is live in preview at app.cloakpipe.co: sign-in works and a held call can be approved in the dashboard. Hosted Slack and Teams approval cards, alert grouping and routing, the ledger witness and the fleet console are planned. Cloud never carries model or tool traffic. See [Cloud](/cloud). | <span class="badge pre">Partial</span> the dashboard is in preview; <span class="badge building">Planned</span> the rest |
 
 v0.11.0 configured the gate with the older pair of files, an `AgentRelease` plus a `ToolContract`. v0.12.0 to v0.15.0 still read that pair, with a deprecation warning.
 
@@ -63,14 +73,14 @@ v0.11.0 configured the gate with the older pair of files, an `AgentRelease` plus
 - **Not a sandbox.** It decides whether a tool call goes through. It does not contain a tool server that is already running, or code the agent runs some other way.
 - **Not a prompt filter or jailbreak detector.** It does not read the model's reasoning. It checks the call the model proposes against rules that do not depend on the model.
 - **Not observability.** Traces show what happened afterwards. The gate decides before the call happens and records why. Its optional OpenTelemetry spans <span class="badge oss">v0.13</span> describe the gate's own decisions, not the agent's work.
-- **Not identity or access management.** It does not issue or broker credentials. It decides what a release may do with the tools it already has.
-- **Not a hosted service.** The gate runs on your machines and calls no CloakPipe service. The only outside calls are the ones you turn on: anchoring sends a signed epoch head (hashes, no arguments) to the timestamp authority and Rekor log you choose, webhooks send events, and an approval broker you choose gets approval requests with only the arguments the manifest lists in `approval.show`. Enforcement never depends on any of them. Hosted alerts and approvals are not built; if you want them, [tell us on the waitlist](/waitlist).
+- **Not identity or access management, today.** v0.15.0 does not issue or broker credentials. It decides what a release may do with the tools it already has. <span class="badge building">Planned · v0.17</span> Per-agent gate keys and a vault for provider keys.
+- **Not a hosted gateway.** The gate runs on your machines and calls no CloakPipe service. The only outside calls are the ones you turn on: anchoring sends a signed epoch head (hashes, no arguments) to the timestamp authority and Rekor log you choose, webhooks send events, and an approval broker you choose gets approval requests with only the arguments the manifest lists in `approval.show`. Enforcement never depends on any of them. CloakPipe Cloud is live in preview at app.cloakpipe.co: sign-in works and a held call can be approved in the dashboard. Hosted Slack and Teams approval cards, alert grouping and routing, the ledger witness and the fleet console are planned. Cloud never carries model or tool traffic. See [Cloud](/cloud).
 
 The [threat model](/docs/threat-model) is specific about what the gate does and does not protect against.
 
 ## Open source
 
-Everything on these pages is in [rohansx/cloakpipe](https://github.com/rohansx/cloakpipe) under the MIT licence. There is no paid tier of the gate. The same binary also has a PII transform (`mcp-proxy --transform pii`, and an OpenAI/Anthropic-compatible proxy, `cloakpipe start`) that pseudonymizes personal data in arguments. It is an optional transform on calls the gate has already allowed, not the product.
+Everything on these pages is in [rohansx/cloakpipe](https://github.com/rohansx/cloakpipe) under the MIT licence. There is no paid tier of the gate, and no security feature sits behind a licence. The same binary has the LLM proxy (`cloakpipe start`), which masks personal data in model traffic, and the same masking for tool-call arguments (`mcp-proxy --transform pii`). Both are part of the product and off until you turn them on. Masking runs after a call is allowed and never decides one.
 
 ## Where to go next
 
@@ -80,4 +90,5 @@ Everything on these pages is in [rohansx/cloakpipe](https://github.com/rohansx/c
 - [Drafting a contract](/docs/infer): draft the manifest from what your agent does <span class="badge next">v0.15</span>, then [prove](/docs/prove) it against an attack pack.
 - [Approvals](/docs/approvals): have a person approve a held call through an approval broker <span class="badge oss">v0.14</span>, or by hand.
 - [Alerts & events](/docs/events): tell a human about a refusal, by webhook, Slack, Discord or OpenTelemetry <span class="badge oss">v0.13</span>.
-- [Comparison](/docs/comparison): how CloakPipe differs from other agent governance tools.
+- [Roadmap](/docs/roadmap): what is planned, in which release, and what has to be true before each phase starts.
+- [Comparison](/docs/comparison): how CloakPipe differs from other agent governance tools and gateways.
