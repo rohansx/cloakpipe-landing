@@ -44,7 +44,7 @@ An agent's model proposes tool calls. Those proposals can be wrong because the m
 - **What a tool does with an allowed call.** If `send_email` to the customer is allowed, the gate does not inspect the body for leaked data or check what the tool server actually does. Constrain arguments as tightly as the job allows (`enum`, `pattern`, `max_len`, `one_of_context`).
 - **Tool results and descriptions.** Results come back unchanged, so a tool server that returns injected text is not detected. Up to v0.12.0, `tools/list` also passes through without pinning. <span class="badge oss">v0.13</span> With a tools lock, or within a session even without one, a tool whose description or schema changes is hidden and refused as `tool_drift`; a tool that was already malicious when you pinned it is not detected.
 - **The model's intent.** The gate judges the call, not why it was made. A call that is within the contract but still wrong for the situation goes through. Approval exists for the cases where that matters.
-- **Other transports.** Up to v0.12.0, only MCP over stdio is gated. <span class="badge oss">v0.13</span> MCP over Streamable HTTP is gated too. Tool calls inside LLM API responses are <span class="badge building">Planned · v0.18</span>.
+- **Other transports.** Up to v0.12.0, only MCP over stdio is gated. <span class="badge oss">v0.13</span> MCP over Streamable HTTP is gated too. Tool calls inside LLM API responses are <span class="badge building">Planned · v0.18</span>. <span class="badge next">v0.16</span> A framework that runs its own tools is gated only if it asks first (`mcp-proxy --decide`); code in that process can skip the check or report a false outcome. Claude Code's built-in tools are gated by `cloakpipe hook`.
 
 ## Host compromise
 

@@ -73,7 +73,7 @@ const SUPPLY = [
 ];
 
 const DL = 'https://github.com/rohansx/cloakpipe/releases/download';
-// Every cloakpipe command here must exist in test/fixtures/cli-v0.15.json.
+// Every cloakpipe command here must exist in test/fixtures/cli-v0.16.json.
 const VERIFY = [
   {
     h: 'A release tarball against its checksum',
@@ -82,7 +82,7 @@ const VERIFY = [
   },
   {
     h: 'A build from source',
-    cmd: 'cargo install --locked cloakpipe-cli@0.15.0',
+    cmd: 'cargo install --locked cloakpipe-cli@0.16.0',
     note: 'Builds from the crates.io source with locked dependencies.',
   },
   {

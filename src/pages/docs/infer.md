@@ -6,7 +6,7 @@ description: Draft a cloakpipe.manifest.yaml from the tool calls your agent real
 
 # Drafting a contract
 
-<span class="badge next">v0.15</span> Writing the first manifest is the hardest part of adopting the gate. `cloakpipe infer` drafts it from what your agent actually does: run the gate in shadow mode with capture on, use the agent as usual, and infer a draft in which every rule cites its evidence. The draft is a file for a person to review. It is never activated for you.
+<span class="badge oss">v0.15</span> Writing the first manifest is the hardest part of adopting the gate. `cloakpipe infer` drafts it from what your agent actually does: run the gate in shadow mode with capture on, use the agent as usual, and infer a draft in which every rule cites its evidence. The draft is a file for a person to review. It is never activated for you.
 
 ```bash
 # 1. Capture: shadow mode (or no manifest at all), local files only
@@ -36,6 +36,13 @@ The decision ledger never stores argument values, so it cannot be used to draft 
 
 With `--capture-shapes`, equal strings still hash equal under the capture directory's salt, so binding an argument to the task still works: a recipient that equals the task's customer email is found without either value being stored. Enums, email domains and URL hosts are lost, and the draft says so. Shapes are not encryption: whoever can read the captures can test guesses for low-entropy strings against the hashes, so protect the directory and delete it after inferring.
 
+## Other inputs
+
+<span class="badge next">v0.16</span> `infer` also reads two sources that need no capture run:
+
+- **Session history.** `cloakpipe audit --captures DIR` exports what Claude Code and Codex already did, in capture format. See [Agent audit](/docs/audit).
+- **OpenTelemetry traces.** If the agent is already instrumented, pass its trace export: `cloakpipe infer traces.json`. `infer` reads OTLP/JSON, as one document or as the collector's file exporter writes it, one per line. Each trace is a session. Each span with `gen_ai.tool.name` is a call, and `gen_ai.tool.call.arguments` holds its arguments. Most instrumentations record the arguments only when told to. For task binding, set a span attribute `cloakpipe.task` to the task context as JSON; without it the draft has no `one_of_context`. Traces carry raw values, so treat the export like a raw capture.
+
 ## What gets drafted
 
 | Rule | From |
@@ -43,7 +50,7 @@ With `--capture-shapes`, equal strings still hash equal under the capture direct
 | Declared tools | Tools that were called. Tools offered but never called stay undeclared, so refused, and are listed. |
 | `type`, `required` | Every observed value; required when present in every kept call. |
 | `min` / `max`, `max_len` | The observed range or length, with headroom, rounded up. |
-| `enum`, `pattern` | A few recurring values; one shared class such as `T-[0-9]{4,}`, UUIDs or up to three email domains. |
+| `enum`, `pattern` | A few recurring values; one shared class such as `T-[0-9]{4,}`, UUIDs or up to three email domains. <span class="badge next">v0.16</span> Otherwise, when every value is one word and none starts with `-` (git refs, branch names, paths), `[^-][\s\S]*`, so an option passed as an argument is refused. |
 | `one_of_context` | The task-context field the value equals in at least `--bind-threshold` (0.9) of calls, with an `or_pattern` for recurring internal domains. |
 | `side_effect: true` | Guessed from the tool name (`send`, `refund`, `delete`, …). |
 | `approval` | **Suggested only**, commented out: a money-moving tool gets `when: "<arg> > <top of observed values>"`. |
@@ -76,4 +83,4 @@ Exit codes: 0 drafted or no drift, 1 drift or a malformed capture, 2 usage or I/
 
 ## Source
 
-[docs/INFER.md](https://github.com/rohansx/cloakpipe/blob/v0.15.0/docs/INFER.md) in the repository.
+[docs/INFER.md](https://github.com/rohansx/cloakpipe/blob/v0.16.0/docs/INFER.md) in the repository.

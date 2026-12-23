@@ -15,14 +15,22 @@ Everything here is in [`examples/support-agent`](https://github.com/rohansx/cloa
 The CLI is the Cargo package `cloakpipe-cli`; it installs a binary named `cloakpipe`. You need a Rust toolchain ([rustup](https://rustup.rs)) and, for the stand-in tool server, Python 3.
 
 ```bash
-cargo install --locked cloakpipe-cli@0.15.0
-git clone --branch v0.15.0 https://github.com/rohansx/cloakpipe
+cargo install --locked cloakpipe-cli@0.16.0
+git clone --branch v0.16.0 https://github.com/rohansx/cloakpipe
 cd cloakpipe/examples/support-agent
 ```
 
-This page needs v0.12.0 or later; the install above is v0.15.0 ([release notes](https://github.com/rohansx/cloakpipe/releases/tag/v0.15.0)). Check your build: `cloakpipe manifest --help` should list `validate` and `hash`; if it does not, an older `cloakpipe` is first on your `PATH`.
+<span class="badge next">v0.16</span> Or skip the Rust toolchain. On Linux (x86_64 or aarch64) this downloads the static binary from the GitHub release, checks its SHA-256 sum and installs it to `~/.local/bin`:
 
-The release is also a Docker image, `ghcr.io/rohansx/cloakpipe:0.15.0`, with the same default binary. <span class="badge oss">v0.13</span> It runs the gate over HTTP by default, in front of a tool server that it reaches over HTTP. This page's stand-in tool server speaks stdio, so it uses the local install; see [Docker](/docs/docker) for the image.
+```bash
+curl -fsSL https://cloakpipe.co/install.sh | sh
+```
+
+On a platform the release has no binary for, the script builds from crates.io with cargo. You still need the `git clone` above for the example files.
+
+This page needs v0.12.0 or later; the install above is v0.16.0 ([release notes](https://github.com/rohansx/cloakpipe/releases/tag/v0.16.0)). Check your build: `cloakpipe manifest --help` should list `validate` and `hash`; if it does not, an older `cloakpipe` is first on your `PATH`.
+
+The release is also a Docker image, `ghcr.io/rohansx/cloakpipe:0.16.0`, with the same default binary. <span class="badge oss">v0.13</span> It runs the gate over HTTP by default, in front of a tool server that it reaches over HTTP. This page's stand-in tool server speaks stdio, so it uses the local install; see [Docker](/docs/docker) for the image.
 
 ## 2. Read the manifest
 

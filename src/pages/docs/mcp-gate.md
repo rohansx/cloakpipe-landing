@@ -12,7 +12,9 @@ description: Every cloakpipe mcp-proxy flag, the order in which a tools/call is 
 
 <span class="badge oss">v0.14</span> A call that needs approval can be filed with an approval broker, which hands back a signed receipt the gate verifies before using it. See [Approvals](/docs/approvals).
 
-<span class="badge next">v0.15</span> In shadow mode, or with no manifest, `--capture DIR` records every call the agent makes to local files, for `cloakpipe infer` to draft a manifest from. See [Drafting a contract](/docs/infer).
+<span class="badge oss">v0.15</span> In shadow mode, or with no manifest, `--capture DIR` records every call the agent makes to local files, for `cloakpipe infer` to draft a manifest from. See [Drafting a contract](/docs/infer).
+
+<span class="badge next">v0.16</span> Two ways to reach calls that never pass through an MCP server: `--decide` answers allow or deny for a framework that runs its own tools ([below](#decisions-for-a-frameworks-own-tools)), and `cloakpipe hook` gates Claude Code's built-in tools ([Claude Code hook](/docs/hook)).
 
 | Capability | Status |
 |---|---|
@@ -23,7 +25,8 @@ description: Every cloakpipe mcp-proxy flag, the order in which a tools/call is 
 | Several stdio servers per gate (`--server`), `tools/list` pinning with a tools lock (`--tools-lock`) and drift detection | <span class="badge oss">v0.13</span> |
 | Event delivery: `--webhook`, `--otel-endpoint`, `--events-log` ([Alerts & events](/docs/events)) | <span class="badge oss">v0.13</span> |
 | Approvals through a broker: `--approvals-url`, `--approvals-secret-file`, `--approvals-poll-interval`, the `approval_denied` refusal ([Approvals](/docs/approvals)) | <span class="badge oss">v0.14</span> |
-| Local capture of tool calls for `cloakpipe infer`: `--capture`, `--capture-shapes`, `--capture-max-age` ([Drafting a contract](/docs/infer)) | <span class="badge next">v0.15</span> |
+| Local capture of tool calls for `cloakpipe infer`: `--capture`, `--capture-shapes`, `--capture-max-age` ([Drafting a contract](/docs/infer)) | <span class="badge oss">v0.15</span> |
+| Decisions for a framework's own tools: `--listen --decide`, `POST /decide`, `POST /outcome`. `GET /health` reports the mode | <span class="badge next">v0.16</span> |
 | SSE response streams and a `GET /mcp` stream for HTTP agents; HTTP servers behind `--server` | <span class="badge building">Planned · v0.19</span> |
 
 ## Usage
@@ -50,7 +53,8 @@ cloakpipe mcp-proxy \
 | `--upstream-header 'Name: value'` | <span class="badge oss">v0.13</span> a header sent on every request to `--upstream-url` (repeatable). A value `env:VAR` is read from that environment variable; values are never logged. |
 | `--listen ADDR` | <span class="badge oss">v0.13</span> serve agents MCP over HTTP on `ADDR` (such as `127.0.0.1:8900`) instead of stdio. Port `0` picks one. See [MCP over HTTP](#mcp-over-http). |
 | `--listen-token-file FILE` | <span class="badge oss">v0.13</span> a file holding a bearer token every `/mcp` request must carry. |
-| `--manifest FILE` | the manifest the agent runs under. Enables the gate. A v1 `cloakpipe.manifest.yaml` is detected by its top-level `release` key; a legacy `AgentRelease` (top-level `apiVersion`) still works in v0.15.0, with a deprecation warning. See [Manifest reference](/docs/manifest). |
+| `--decide` | <span class="badge next">v0.16</span> with `--listen`: serve `POST /decide` and `POST /outcome` for a framework that runs its own tools, and no `/mcp`. Not with `--tools-lock` or `--transform`. See [Decisions for a framework's own tools](#decisions-for-a-frameworks-own-tools). |
+| `--manifest FILE` | the manifest the agent runs under. Enables the gate. A v1 `cloakpipe.manifest.yaml` is detected by its top-level `release` key; a legacy `AgentRelease` (top-level `apiVersion`) still works in v0.16.0, with a deprecation warning. See [Manifest reference](/docs/manifest). |
 | `--mode enforce\|shadow` | `enforce` (default) refuses calls that fail the gate. `shadow` forwards every call the gate can read and records what enforce mode would have decided, with `mode: shadow` in each ledger entry. |
 | `--task-context FILE` | the trusted task context: a JSON object the orchestrator writes, such as `{"taskId":"t-981","ticket":{"id":"T-1042"}}`. `one_of_context` arguments are checked against it. Default: `CLOAKPIPE_TASK_CONTEXT`. |
 | `--approvals DIR` | directory of approval receipts, `<fingerprint hex>.approval.json`, from `cloakpipe approve` or, <span class="badge oss">v0.14</span> written by the gate after verifying them, from an approval broker. Needs `--approver-key`. |
@@ -58,9 +62,9 @@ cloakpipe mcp-proxy \
 | `--approvals-url URL` | <span class="badge oss">v0.14</span> the gate's base URL at an approval broker: a call refused as `approval_required` is filed there in the background, and finished approvals are fetched, verified against `--approver-key` and written to `--approvals`. Needs `--approvals`, `--approver-key`, `--approvals-secret-file` and a task context with a `taskId`. See [Approvals](/docs/approvals). |
 | `--approvals-secret-file FILE` | <span class="badge oss">v0.14</span> the HMAC secret both directions of the broker protocol are signed with; the webhook secret file may be reused. |
 | `--approvals-poll-interval DURATION` | <span class="badge oss">v0.14</span> how often finished approvals are fetched: `5s` (default), `1m`, … |
-| `--capture DIR` | <span class="badge next">v0.15</span> record every `tools/call` (raw arguments, before the gate decides), every `tools/list` reply and the task context to an owner-only file in `DIR`, for `cloakpipe infer`. Shadow mode or no manifest only: refused with an enforcing gate. Nothing is sent anywhere. See [Drafting a contract](/docs/infer). |
-| `--capture-shapes` | <span class="badge next">v0.15</span> with `--capture`: store each string as its shape only (length, pattern class and a salted hash), not its value. |
-| `--capture-max-age DAYS` | <span class="badge next">v0.15</span> with `--capture`: delete capture files older than `DAYS` at start-up. |
+| `--capture DIR` | <span class="badge oss">v0.15</span> record every `tools/call` (raw arguments, before the gate decides), every `tools/list` reply and the task context to an owner-only file in `DIR`, for `cloakpipe infer`. Shadow mode or no manifest only: refused with an enforcing gate. Nothing is sent anywhere. See [Drafting a contract](/docs/infer). |
+| `--capture-shapes` | <span class="badge oss">v0.15</span> with `--capture`: store each string as its shape only (length, pattern class and a salted hash), not its value. |
+| `--capture-max-age DAYS` | <span class="badge oss">v0.15</span> with `--capture`: delete capture files older than `DAYS` at start-up. |
 | `--operations-db PATH` | SQLite store of side-effecting calls. Required when the manifest has a tool with `side_effect: true`. Default: `CLOAKPIPE_OPERATIONS_DB`. One gate per database. |
 | `--state-db PATH` | SQLite store of the Cedar policy's call counters, used when the manifest has `policy:`. Default: `CLOAKPIPE_STATE_DB`, else `$CLOAKPIPE_HOME/state.db`. The counters survive a restart. |
 | `--ledger-db PATH` | the decision ledger. Default: `CLOAKPIPE_LEDGER_DB`, else `$CLOAKPIPE_HOME/ledger.db`. `CLOAKPIPE_HOME` defaults to `~/.cloakpipe`. |
@@ -200,7 +204,7 @@ The gate prints `cloakpipe: MCP over HTTP listening on http://127.0.0.1:8900/mcp
 - `POST /mcp` takes one JSON-RPC message. A request gets one `application/json` response; a notification gets `202`.
 - `initialize` issues an `Mcp-Session-Id`, which every later request must carry: `400` without one, `404` for an unknown one. `DELETE /mcp` ends the session. All sessions share the upstream, and the gate forwards each request under an id of its own, so sessions never get each other's replies.
 - `GET /mcp` is `405`: there is no server-to-client stream, so server notifications (progress, `tools/list_changed`) are not relayed to HTTP agents. SSE response streams and a `GET /mcp` stream are <span class="badge building">Planned · v0.19</span>.
-- `GET /health` answers `{"status":"ok","release":…,"release_digest":…}` and needs no token.
+- `GET /health` answers `{"status":"ok","release":…,"release_digest":…}` and needs no token. <span class="badge next">v0.16</span> It also reports the `mode`, and lists the manifest's `tools` to a caller with the token, or when no token is set.
 - A browser `Origin` header must be a loopback origin or the gate's own, which blocks DNS rebinding. With `--listen-token-file`, every `/mcp` request needs `Authorization: Bearer <token>`. The gate warns when it binds a non-loopback address; do that only with a token.
 - Ctrl-C or SIGTERM stops it. Side-effecting calls still in flight are recorded as `unknown`, as over stdio.
 
@@ -215,6 +219,55 @@ cloakpipe mcp-proxy --manifest cloakpipe.manifest.yaml \
 The gate POSTs each message with the given headers (an `env:VAR` value is read at start-up), accepts a JSON or an SSE (`text/event-stream`) reply, and carries the server's `Mcp-Session-Id` and the negotiated protocol version. Transport errors fail closed: a connection error, an HTTP error status or a reply that never comes answers the agent with `upstream_unavailable` (JSON-RPC `-32003`), and a side-effecting call that was sent becomes `unknown` in the operations store and the ledger until it is reconciled.
 
 `--listen` and `--upstream-url` combine. `--upstream-url` fronts one HTTP server and cannot be combined with `--server` or `--tools-lock`, which take stdio servers (exit 2). HTTP servers behind `--server` are <span class="badge building">Planned · v0.19</span>.
+
+## Decisions for a framework's own tools
+
+<span class="badge next">v0.16</span> An agent framework that runs its tools itself has no MCP server to put the gate in front of. With `--decide` the gate answers whether a call may run, and the framework runs it:
+
+```bash
+cloakpipe mcp-proxy --listen 127.0.0.1:8900 --decide \
+  --listen-token-file ~/.cloakpipe/listen.token \
+  --manifest cloakpipe.manifest.yaml \
+  --task-context task-context.json \
+  --operations-db ops.db
+```
+
+The gate prints `cloakpipe: decisions served on http://127.0.0.1:8900/decide (outcomes on /outcome)` on stderr. Ask before each call, with the exact arguments the tool will run with:
+
+```text
+POST /decide
+{"tool": "read_ticket", "arguments": {"ticket_id": "T-1042"}}
+```
+
+| Answer (`200`) | What the framework does |
+|---|---|
+| `{"decision":"allow","call":N,…}` | Run the tool, then report its outcome for `N`. |
+| `{"decision":"deny","reason":…,"message":…,"data":{…}}` | Do not run it. The reason codes are those of a refused `tools/call`; see [Refusals](#refusals). |
+| `{"decision":"approve","reason":"approval_required","data":{"fingerprint":…}}` | Do not run it. Ask again once a receipt for this exact call exists; see [Approvals](/docs/approvals). |
+| `{"decision":"replay","result":{…}}` | Do not run it. This side effect already happened; use the stored result. |
+
+Treat every other answer (`400`, `401`, `403`, `413`, `500`), a timeout or an unreachable gate as a denial.
+
+Then say what happened. `result` is the tool's output and `is_error: true` marks a failure. Send `error` only when the tool never answered, so its effect is unknown:
+
+```text
+POST /outcome
+{"call": N, "result": "...", "is_error": false}
+{"call": N, "error": "timed out"}
+```
+
+- A decision takes the same path as a `tools/call`: manifest, Cedar policy and its counters, approvals, operations store, signed ledger, events. If the decision cannot be written to the ledger, the answer is `deny` (`fail_closed`). With `--mode shadow` a call the manifest refuses is answered `allow`, and every answer carries the `mode`.
+- `/decide` and `/outcome` check the token and the `Origin` as `/mcp` does. `/mcp` itself is not served.
+- `call` is a random number, good for one outcome. An unknown, refused, already settled or pre-restart call gets `404` and changes nothing. The token is shared, so whoever holds it and a call's number can report that call's outcome.
+- A side-effecting call without an outcome stays in flight, and the same call is refused as `reconcile_before_retry`. There is no timeout. The operation becomes `unknown` on an `error` outcome or when the gate stops, and an operator settles it with `cloakpipe operations reconcile`.
+- Bodies over 2 MB are refused with `413`.
+- `--manifest` is required, except with `--capture`, which allows every call and only records it.
+
+What this mode cannot do:
+
+- **It cannot make the framework ask.** The gate is not in the path of the call. Code in the agent's process can skip `/decide`, ignore its answer, run the tool with other arguments or report a false outcome, and the ledger will not show it. Put tools that matter behind an MCP server only the gate can reach.
+- **It cannot pin tools.** No server lists tool definitions, so `--tools-lock` is refused and `tool_drift` never fires.
+- **It cannot mask arguments.** The framework runs the tool with its own copy, so `--transform pii` is refused.
 
 ## Several servers
 

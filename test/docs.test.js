@@ -1,16 +1,16 @@
 // Docs structure and copy rules. Positioning since December 2026: the
-// open-source control plane for AI agents. What ships in v0.15.0 is the
+// open-source control plane for AI agents. What ships in v0.16.0 is the
 // self-hosted MCP gate and an LLM proxy that masks personal data; the rest is
 // planned and must say so. The docs do not sell evaluation certification, and
 // they make one statement about CloakPipe Cloud. They run in `npm test` with
 // no build, against the Markdown sources.
 //
 // Every `cloakpipe ...` command shown in the docs is checked against
-// test/fixtures/cli-v0.15.json, the `--help` output of the v0.15.0 binary
+// test/fixtures/cli-v0.16.json, the `--help` output of the v0.16.0 binary
 // (scripts/cli-fixture.mjs), so a documented subcommand or flag that does
 // not exist fails the build. Anything v0.12.0 (test/fixtures/cli-v0.12.json)
-// lacks must carry the v0.13, v0.14 or v0.15 badge; test/docs-v013.test.js,
-// test/docs-v014.test.js and test/docs-v015.test.js check that.
+// lacks must carry the v0.13 to v0.16 badge; test/docs-v013.test.js to
+// test/docs-v016.test.js check that.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
@@ -26,7 +26,7 @@ const docPages = () =>
     .map((f) => `${DOCS_DIR}/${f}`);
 const page = (slug) => read(`${DOCS_DIR}/${slug}.md`);
 
-const CLI = JSON.parse(read('test/fixtures/cli-v0.15.json'));
+const CLI = JSON.parse(read('test/fixtures/cli-v0.16.json'));
 
 // ---------------------------------------------------------------------------
 // Structure
@@ -38,7 +38,7 @@ const REMOVED = {
   runtime: '/docs/mcp-gate',
   'audit-pack': '/docs/evidence#audit-pack',
 };
-const NEW_PAGES = ['manifest', 'policy', 'threat-model', 'keys', 'comparison', 'events', 'docker', 'approvals', 'infer', 'prove', 'roadmap'];
+const NEW_PAGES = ['manifest', 'policy', 'threat-model', 'keys', 'comparison', 'events', 'docker', 'approvals', 'infer', 'prove', 'roadmap', 'audit', 'hook'];
 const ALL_PAGES = ['index', 'quickstart', 'mcp-gate', 'evidence', 'faq', 'integrations', ...NEW_PAGES];
 
 test('certification, evaluation, releases, runtime and audit-pack pages are removed', () => {
@@ -188,7 +188,7 @@ test('the overview leads with the action boundary', () => {
   // One framing paragraph and one "what ships, what is planned" paragraph come
   // first; the action boundary is still the first thing explained, before any heading.
   const body = src.slice(src.indexOf('\n# '));
-  const [frame, today, boundary] = [body.indexOf('open-source control plane for AI agents'), body.indexOf('**What ships today (v0.15.0):**'), body.indexOf('**action boundary**')];
+  const [frame, today, boundary] = [body.indexOf('open-source control plane for AI agents'), body.indexOf('**What ships today (v0.16.0):**'), body.indexOf('**action boundary**')];
   assert.ok(frame > 0 && frame < today && today < boundary && boundary < body.indexOf('\n## '), 'framing, then what ships, then the action boundary, all before the first section');
   const shipping = body.slice(today, boundary).split('\n\n')[0];
   for (const s of ['the tool plane', 'MCP gate', 'LLM proxy', '**What is planned:**', '(/docs/roadmap)']) assert.ok(shipping.includes(s), `the status paragraph mentions ${s}`);
@@ -196,8 +196,8 @@ test('the overview leads with the action boundary', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Release status: v0.15.0 is tagged (24 November 2026), v0.14.0 before it
-// (29 October 2026), v0.13.0 (28 October 2026) and v0.12.0 (27 October 2026). Features new in each carry
+// Release status: v0.16.0 is tagged (23 December 2026), v0.15.0 before it
+// (24 November 2026), v0.14.0 (29 October 2026), v0.13.0 (28 October 2026) and v0.12.0 (27 October 2026). Features new in each carry
 // that release's badge: the newest release is `badge next`, older ones
 // `badge oss`, as v0.12 moved once v0.13 shipped. Nothing says any is unreleased.
 
@@ -205,61 +205,63 @@ const V012 = [/cloakpipe\.manifest\.yaml/, /--mode shadow/, /ledger export/, /cl
 const V012_BADGE = '<span class="badge oss">v0.12</span>';
 const V013_BADGE = '<span class="badge oss">v0.13</span>';
 const V014_BADGE = '<span class="badge oss">v0.14</span>';
-const V015_BADGE = '<span class="badge next">v0.15</span>';
+const V015_BADGE = '<span class="badge oss">v0.15</span>';
+const V016_BADGE = '<span class="badge next">v0.16</span>';
 const UNRELEASED = [
-  /v0\.1[2345](?:\.0)? (?:is|was|remains) (?:not tagged|unreleased|in review|not (?:yet )?released)/i,
-  /v0\.1[2345](?:\.0)?[^.\n]{0,20}\(?(?:unreleased|not tagged|in review)/i,
-  /next release,? (?:is )?v0\.1[2345]/i,
+  /v0\.1[23456](?:\.0)? (?:is|was|remains) (?:not tagged|unreleased|in review|not (?:yet )?released)/i,
+  /v0\.1[23456](?:\.0)?[^.\n]{0,20}\(?(?:unreleased|not tagged|in review)/i,
+  /next release,? (?:is )?v0\.1[23456]/i,
   /Unreleased<\/strong> is the next/i,
   /badge unreleased/,
   /\bunreleased\b/i,
-  /before the tag|until v0\.1[345](?:\.0)? is tagged/i,
+  /before the tag|until v0\.1[3456](?:\.0)? is tagged/i,
 ];
 
 test('features new in v0.12 carry the v0.12 badge', () => {
   for (const p of docPages()) {
     const src = read(p);
-    // A page wholly about v0.13, v0.14 or v0.15 features carries that badge instead.
-    if (V012.some((re) => re.test(src))) assert.ok([V012_BADGE, V013_BADGE, V014_BADGE, V015_BADGE].some((b) => src.includes(b)), `${p} uses v0.12 features but has no v0.12 badge`);
+    // A page wholly about a later release's features carries that badge instead.
+    if (V012.some((re) => re.test(src))) assert.ok([V012_BADGE, V013_BADGE, V014_BADGE, V015_BADGE, V016_BADGE].some((b) => src.includes(b)), `${p} uses v0.12 features but has no v0.12 badge`);
     assert.doesNotMatch(src, /badge oss">Main</, `${p}: the old "Main" badge`);
-    assert.doesNotMatch(src, /badge next">v0\.1[234]</, `${p}: v0.12, v0.13 and v0.14 are no longer the newest release`);
+    assert.doesNotMatch(src, /badge next">v0\.1[2345]</, `${p}: v0.12 to v0.15 are no longer the newest release`);
   }
   const layout = read('src/layouts/Docs.astro');
-  assert.ok(layout.includes('.badge.next'), 'the layout styles the v0.15 badge');
+  assert.ok(layout.includes('.badge.next'), 'the layout styles the v0.16 badge');
   assert.ok(!layout.includes('.badge.unreleased'), 'no Unreleased badge style is left');
 });
 
-test('no page says v0.12, v0.13, v0.14 or v0.15 is unreleased', () => {
+test('no page says v0.12 to v0.16 is unreleased', () => {
   for (const p of [...docPages(), 'src/pages/changelog.astro', 'src/partials/index.html']) {
     const src = read(p);
     for (const re of UNRELEASED) assert.doesNotMatch(src, re, `${p} matches ${re}`);
   }
 });
 
-test('the overview says the latest release is v0.15.0 and explains the badges', () => {
+test('the overview says the latest release is v0.16.0 and explains the badges', () => {
   const overview = page('index');
-  assert.match(overview, /latest release is \*\*v0\.15\.0\*\* \(24 November 2026\)/);
+  assert.match(overview, /latest release is \*\*v0\.16\.0\*\* \(23 December 2026\)/);
   for (const s of [
-    'https://github.com/rohansx/cloakpipe/releases/tag/v0.15.0',
-    'https://crates.io/crates/cloakpipe-cli/0.15.0',
-    'ghcr.io/rohansx/cloakpipe:0.15.0',
+    'https://github.com/rohansx/cloakpipe/releases/tag/v0.16.0',
+    'https://crates.io/crates/cloakpipe-cli/0.16.0',
+    'ghcr.io/rohansx/cloakpipe:0.16.0',
   ]) assert.ok(overview.includes(s), `overview links ${s}`);
-  assert.doesNotMatch(overview, /releases\/tag\/v0\.1[34]\.0|cloakpipe-cli\/0\.1[34]\.0|cloakpipe:0\.1[34]\.0/, 'the overview links the v0.15.0 artefacts only');
-  assert.match(overview, /<span class="badge oss">v0\.11<\/span> since v0\.11, and still in v0\.15\.0/);
-  assert.match(overview, /<span class="badge oss">v0\.12<\/span> since v0\.12, and still in v0\.15\.0/);
-  assert.match(overview, /<span class="badge oss">v0\.13<\/span> since v0\.13, and still in v0\.15\.0/);
-  assert.match(overview, /<span class="badge oss">v0\.14<\/span> since v0\.14, and still in v0\.15\.0/);
-  assert.match(overview, /<span class="badge next">v0\.15<\/span> new in v0\.15\.0/);
+  assert.doesNotMatch(overview, /releases\/tag\/v0\.1[345]\.0|cloakpipe-cli\/0\.1[345]\.0|cloakpipe:0\.1[345]\.0/, 'the overview links the v0.16.0 artefacts only');
+  assert.match(overview, /<span class="badge oss">v0\.11<\/span> since v0\.11, and still in v0\.16\.0/);
+  assert.match(overview, /<span class="badge oss">v0\.12<\/span> since v0\.12, and still in v0\.16\.0/);
+  assert.match(overview, /<span class="badge oss">v0\.13<\/span> since v0\.13, and still in v0\.16\.0/);
+  assert.match(overview, /<span class="badge oss">v0\.14<\/span> since v0\.14, and still in v0\.16\.0/);
+  assert.match(overview, /<span class="badge oss">v0\.15<\/span> since v0\.15, and still in v0\.16\.0/);
+  assert.match(overview, /<span class="badge next">v0\.16<\/span> new in v0\.16\.0: not in the 0\.15\.0 crates or the 0\.15\.0 image\./);
   assert.doesNotMatch(overview, /--path crates\/cloakpipe-cli/, 'no build-from-main instructions');
   assert.match(overview, /<span class="badge building">Roadmap<\/span> planned, not built/);
-  assert.match(overview, /<span class="badge building">Planned · v0\.16<\/span> planned for the release named, not built/);
+  assert.match(overview, /<span class="badge building">Planned · v0\.17<\/span> planned for the release named, not built/);
   assert.match(overview, /<span class="badge pre">Partial<\/span> some of it works today/);
 });
 
-test('the comparison status row says v0.15.0 is released', () => {
+test('the comparison status row says v0.16.0 is released', () => {
   const row = page('comparison').split('\n').find((l) => l.startsWith('| **Status'));
   assert.ok(row, 'comparison has a status row');
-  assert.ok(row.includes('v0.15.0 released 24 Nov 2026'), row);
+  assert.ok(row.includes('v0.16.0 released 23 Dec 2026'), row);
 });
 
 test('operations reconcile --manifest takes a v1 manifest in v0.12.0', () => {
@@ -268,21 +270,22 @@ test('operations reconcile --manifest takes a v1 manifest in v0.12.0', () => {
   assert.match(md, /`operations reconcile --manifest` takes either format/);
 });
 
-test('install lines use crates.io pinned to 0.15.0 and mention the Docker image', () => {
+test('install lines use crates.io pinned to 0.16.0, and mention the installer and the Docker image', () => {
   const qs = page('quickstart');
-  assert.match(qs, /cargo install --locked cloakpipe-cli@0\.15\.0/);
-  assert.match(qs, /git clone --branch v0\.15\.0 https:\/\/github\.com\/rohansx\/cloakpipe/);
-  assert.ok(qs.includes('ghcr.io/rohansx/cloakpipe:0.15.0'), 'quickstart mentions the Docker image');
-  assert.match(qs, /releases\/tag\/v0\.15\.0/, 'quickstart links the v0.15.0 release notes');
+  assert.match(qs, /cargo install --locked cloakpipe-cli@0\.16\.0/);
+  assert.ok(qs.includes('curl -fsSL https://cloakpipe.co/install.sh | sh'), 'quickstart shows the one-line installer');
+  assert.match(qs, /git clone --branch v0\.16\.0 https:\/\/github\.com\/rohansx\/cloakpipe/);
+  assert.ok(qs.includes('ghcr.io/rohansx/cloakpipe:0.16.0'), 'quickstart mentions the Docker image');
+  assert.match(qs, /releases\/tag\/v0\.16\.0/, 'quickstart links the v0.16.0 release notes');
   assert.doesNotMatch(qs, /PII proxy/, 'the image runs the gate by default now');
   assert.match(qs, /\/docs\/docker/, 'quickstart points at the Docker page');
   assert.match(page('index'), /https:\/\/crates\.io\/crates\/cloakpipe-cli/);
   for (const p of docPages()) {
     const md = read(p);
-    assert.doesNotMatch(md, /cloakpipe-cli@0\.1[234]|--branch v0\.1[234]|cloakpipe:0\.1[234]\.0`? (?:image )?(?:runs|is the)/, `${p}: install lines name 0.15.0`);
-    assert.doesNotMatch(md, /cloakpipe:0\.1[34]\.0/, `${p}: the image to run is 0.15.0`);
-    // Links to core files on a tag point at the release they describe, v0.15.0.
-    for (const m of md.matchAll(/github\.com\/rohansx\/cloakpipe\/(?:blob|tree)\/(v[0-9.]+)\//g)) assert.equal(m[1], 'v0.15.0', `${p}: link to core at ${m[1]}`);
+    assert.doesNotMatch(md, /cloakpipe-cli@0\.1[2345]|--branch v0\.1[2345]|cloakpipe:0\.1[2345]\.0`? (?:image )?(?:runs|is the)/, `${p}: install lines name 0.16.0`);
+    assert.doesNotMatch(md, /cloakpipe:0\.1[345]\.0/, `${p}: the image to run is 0.16.0`);
+    // Links to core files on a tag point at the release they describe, v0.16.0.
+    for (const m of md.matchAll(/github\.com\/rohansx\/cloakpipe\/(?:blob|tree)\/(v[0-9.]+)\//g)) assert.equal(m[1], 'v0.16.0', `${p}: link to core at ${m[1]}`);
     assert.doesNotMatch(md, /not on crates\.io/i, `${p}: 0.12.0 is on crates.io`);
     assert.doesNotMatch(md, /cargo install --git/, `${p}: install from crates.io`);
   }
@@ -315,7 +318,7 @@ function invocations(md) {
   return out;
 }
 
-test('every documented cloakpipe command and flag exists in the CLI built for v0.15.0', () => {
+test('every documented cloakpipe command and flag exists in the CLI built for v0.16.0', () => {
   let n = 0;
   for (const p of docPages()) {
     for (const { path, flags, text } of invocations(read(p))) {
@@ -446,7 +449,7 @@ test('comparison is dated, sourced and names the alternatives', () => {
   assert.doesNotMatch(md, /migrat/i, 'no migration guides');
 });
 
-test('the changelog page source has the dated v0.12.0 to v0.15.0 releases', () => {
+test('the changelog page source has the dated v0.12.0 to v0.16.0 releases', () => {
   const md = read('src/content/CHANGELOG.md');
   assert.ok(md.includes('\n## [0.12.0] - 2026-10-27\n'), 'vendored changelog has a dated 0.12.0 section');
   const v012 = md.slice(md.indexOf('## [0.12.0]'), md.indexOf('## [0.11.0]'));
@@ -455,7 +458,8 @@ test('the changelog page source has the dated v0.12.0 to v0.15.0 releases', () =
   assert.ok(md.includes('\n## [0.13.0] - 2026-10-28\n'), 'vendored changelog has a dated 0.13.0 section');
   assert.ok(md.includes('\n## [0.14.0] - 2026-10-29\n'), 'vendored changelog has a dated 0.14.0 section');
   assert.ok(md.includes('\n## [0.15.0] - 2026-11-24\n'), 'vendored changelog has a dated 0.15.0 section');
-  const unreleased = md.slice(md.indexOf('## [Unreleased]'), md.indexOf('## [0.15.0]'));
+  assert.ok(md.includes('\n## [0.16.0] - 2026-12-23\n'), 'vendored changelog has a dated 0.16.0 section');
+  const unreleased = md.slice(md.indexOf('## [Unreleased]'), md.indexOf('## [0.16.0]'));
   assert.equal(unreleased.trim(), '## [Unreleased]', 'nothing is unreleased at the tag');
   const v013 = md.slice(md.indexOf('## [0.13.0]'), md.indexOf('## [0.12.0]'));
   for (const s of ['--listen', '--server NAME=COMMAND', 'cloakpipe tools pin', '--webhook', '--otel-endpoint', 'docker/compose.example.yaml']) {
@@ -463,7 +467,8 @@ test('the changelog page source has the dated v0.12.0 to v0.15.0 releases', () =
   }
   const astro = read('src/pages/changelog.astro');
   assert.match(astro, /v0\.12\.0/, 'changelog page names v0.12.0');
-  assert.match(astro, /^\s*<strong>v0\.15\.0<\/strong> \(24 November 2026\)/m, 'changelog page leads with v0.15.0');
+  assert.match(astro, /^\s*<strong>v0\.16\.0<\/strong> \(23 December 2026\)/m, 'changelog page leads with v0.16.0');
+  assert.match(astro, /<strong>v0\.15\.0<\/strong> \(24 November 2026\)/, 'changelog page names v0.15.0');
   assert.match(astro, /<strong>v0\.14\.0<\/strong> \(29 October 2026\)/, 'changelog page names v0.14.0');
   assert.match(astro, /<strong>v0\.13\.0<\/strong> \(28 October 2026\)/, 'changelog page names v0.13.0');
   assert.match(astro, /LLM proxy and personal-data masking they describe are back in scope/, 'changelog page says the LLM proxy and masking are back in scope');

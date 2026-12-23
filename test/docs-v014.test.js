@@ -103,7 +103,7 @@ test('the fixtures come from the v0.14.0 binary, which only adds the broker flag
 
 test('the overview explains the v0.14 badge, now an older release, and lists approvals through a broker', () => {
   const overview = page('index');
-  assert.ok(overview.includes(`${V014} since v0.14, and still in v0.15.0.`));
+  assert.ok(overview.includes(`${V014} since v0.14, and still in v0.16.0.`));
   const row = overview.split('\n').find((l) => l.startsWith('|') && /broker/i.test(l) && l.includes(V014));
   assert.ok(row, 'a status row puts approvals through a broker under v0.14');
   for (const s of ['`approval.show`', '`--approvals-url`', '`cloakpipe approvals keys`', '/docs/approvals']) assert.ok(row.includes(s), `status row: ${s}`);

@@ -1,18 +1,18 @@
 ---
 layout: ../../layouts/Docs.astro
 title: Roadmap
-description: What is planned for CloakPipe after v0.15.0, the release each feature is proposed for, and the condition that has to be met before each phase starts. These are plans and they may change.
+description: What is planned for CloakPipe after v0.16.0, the release each feature is proposed for, and the condition that has to be met before each phase starts. These are plans and they may change.
 ---
 
 # Roadmap
 
-**These are plans, not features.** Nothing on this page is in v0.15.0, the latest release. Release numbers and dates are proposals and may change, and a phase starts only when the gate before it is met. The rest of these docs describe what ships today; the [overview](/docs#release-status) has the status of every shipped capability.
+**These are plans, not features.** Nothing planned on this page is in v0.16.0, the latest release. Release numbers and dates are proposals and may change, and a phase starts only when the gate before it is met. The rest of these docs describe what ships today; the [overview](/docs#release-status) has the status of every shipped capability.
 
 ## Where this is going
 
 CloakPipe is being widened from a gate for MCP tool calls into the open-source control plane for AI agents: one binary with two traffic planes on a shared core.
 
-| Part | What it is | Today, in v0.15.0 |
+| Part | What it is | Today, in v0.16.0 |
 |---|---|---|
 | **Tool plane** | The MCP gate: contracts, approvals, side-effect control, tool pinning | Shipping. See [MCP tool gate](/docs/mcp-gate) |
 | **LLM plane** | An OpenAI- and Anthropic-compatible gateway with gate keys, a provider key vault, token and dollar budgets, and checks on the tool calls a model proposes | Partial. The proxy ships and swaps personal data for reversible tokens; it applies no policy, keys or budgets yet |
@@ -37,11 +37,12 @@ If design partners say they only want the tool plane, phase 2 shrinks to the dec
 
 ## Planned releases
 
+<span class="badge next">v0.16</span> **v0.16.0 shipped on 23 December 2026** with a different scope from the one proposed here: `cloakpipe audit`, `cloakpipe hook` for Claude Code's built-in tools, a decision endpoint for frameworks that run their own tools (`mcp-proxy --decide`), a second attack pack, `infer` from OpenTelemetry traces, static Linux binaries with SHA-256 sums, and the decision logic in its own crate, `cloakpipe-gate`. The [overview](/docs#release-status) links the page for each. The sessions API, call and step budgets, the loop breaker, per-tool mode, MCP discovery and signed releases were not in it. They are now planned for v0.17.
+
 | Release | Target | Planned contents |
 |---|---|---|
-| <span class="badge building">Planned · v0.16</span> | January 2027 | A sessions API with task context the orchestrator can change while the gate runs; the decision logic moved into one crate both planes call; shadow or enforce mode per tool; call and step budgets; a loop breaker; discovery of the MCP configurations on a machine; signed releases and a component list; a destructive-action attack pack |
-| <span class="badge building">Planned · v0.17</span> | February 2027 | Gate keys and roles; provider keys in the vault; one command that serves both planes; a model allowlist and request and output caps; ledger entry version 2, which records model calls in the same chain |
-| <span class="badge building">Planned · v0.18</span> | March 2027 | Token and dollar budgets with a price table; inspection of the tool calls in model responses; retries and failover; a Python SDK with a decision endpoint; a SQL argument constraint; a reference broker for approvals that you run yourself, with a Slack app |
+| <span class="badge building">Planned · v0.17</span> | February 2027 | A sessions API with task context the orchestrator can change while the gate runs; shadow or enforce mode per tool; call and step budgets; a loop breaker; discovery of MCP servers that are not behind a gate; signed releases and a component list; a destructive-action attack pack. Gate keys and roles; provider keys in the vault; one command that serves both planes; a model allowlist and request and output caps; ledger entry version 2, which records model calls in the same chain |
+| <span class="badge building">Planned · v0.18</span> | March 2027 | Token and dollar budgets with a price table; inspection of the tool calls in model responses; retries and failover; a Python SDK for the decision endpoint; a SQL argument constraint; a reference broker for approvals that you run yourself, with a Slack app |
 | <span class="badge building">Planned · v0.19</span> | May 2027 | A server registry in the manifest, with more than one HTTP server behind a gate; streaming to HTTP agents; a kill switch; identity-provider tokens; a metrics endpoint |
 | <span class="badge building">Planned · v0.20</span> | June 2027 | A web console; compliance mappings; a Helm chart; an optional Postgres store; a decision API for other gateways; a TypeScript SDK, framework adapters and a contract library |
 | <span class="badge building">Planned · v0.21</span> | September 2027 | Per-call timeouts, forwarded idempotency keys and reconcile hooks; approve with an edit; approval quorum; external detector hooks; tool-spend budgets |
@@ -55,9 +56,9 @@ Each row is planned and not built. The release is the one it is proposed for.
 
 | Feature | What it will do | Release |
 |---|---|---|
-| Dynamic task context | The orchestrator registers a task per session through an API. Today context is read once at start-up | <span class="badge building">Planned · v0.16</span> |
-| Per-tool mode | Shadow or enforce for one tool, so a team can enforce tool by tool | <span class="badge building">Planned · v0.16</span> |
-| MCP discovery | Scans the Claude Code, Cursor, VS Code and Codex configurations on a machine and lists servers that are not behind a gate | <span class="badge building">Planned · v0.16</span> |
+| Dynamic task context | The orchestrator registers a task per session through an API. Today context is read once at start-up | <span class="badge building">Planned · v0.17</span> |
+| Per-tool mode | Shadow or enforce for one tool, so a team can enforce tool by tool. Today the mode is set for the whole gate | <span class="badge building">Planned · v0.17</span> |
+| MCP discovery | Scans the Claude Code, Cursor, VS Code and Codex configurations on a machine and lists servers that are not behind a gate. Today `cloakpipe audit` <span class="badge next">v0.16</span> lists the servers in the Claude Code, Cursor and Codex configurations and whether each was called. It does not read VS Code and does not say which servers are behind a gate | <span class="badge building">Planned · v0.17</span> |
 | Approval cards in Slack, self-run | A reference broker with a Slack app posts a card and returns a signed receipt | <span class="badge building">Planned · v0.18</span> |
 | Server registry | Approved MCP servers named in the manifest, including HTTP servers, with a call to an unlisted server refused | <span class="badge building">Planned · v0.19</span> |
 | Kill switch | Stops one agent, one server or all traffic at once | <span class="badge building">Planned · v0.19</span> |
@@ -81,11 +82,11 @@ The proxy itself ships today (`cloakpipe start`). Everything below is what turns
 
 ### In-agent option
 
-A check placed inside the agent's own code, for agents that call tools directly and never cross the wire. A compromised agent can skip an in-agent check, so the gate stays the recommended path for anything with side effects.
+A check placed inside the agent's own code, for agents that call tools directly and never cross the wire. A compromised agent can skip an in-agent check, so the gate stays the recommended path for anything with side effects. <span class="badge next">v0.16</span> The decision endpoint itself ships: a framework asks `POST /decide` before it runs a tool and reports to `POST /outcome`. See [MCP tool gate](/docs/mcp-gate#decisions-for-a-frameworks-own-tools). The SDKs below are planned wrappers for it.
 
 | Feature | What it will do | Release |
 |---|---|---|
-| Python SDK | A decorator or one function call that asks the gate for a decision before a tool or model call runs | <span class="badge building">Planned · v0.18</span> |
+| Python SDK | A decorator or one function call that asks the decision endpoint before a tool or model call runs | <span class="badge building">Planned · v0.18</span> |
 | SQL argument checks | A contract rule that blocks destructive statements, requires a tenant column and caps row limits | <span class="badge building">Planned · v0.18</span> |
 | TypeScript SDK, framework adapters, contract library | The same SDK for Node, ready hooks for common agent frameworks, and reviewed starter contracts for common tools | <span class="badge building">Planned · v0.20</span> |
 | Output content checks | Pattern and list checks on what a tool or agent returns | <span class="badge building">Planned · v0.20</span> |
@@ -95,8 +96,8 @@ A check placed inside the agent's own code, for agents that call tools directly 
 
 | Feature | What it will do | Release |
 |---|---|---|
-| Sessions and tasks | One session token links an agent's model calls and tool calls to a task | <span class="badge building">Planned · v0.16</span> |
-| Call and step budgets, loop breaker | Stops a session that repeats the same call or passes a step limit | <span class="badge building">Planned · v0.16</span> |
+| Sessions and tasks | One session token links an agent's model calls and tool calls to a task | <span class="badge building">Planned · v0.17</span> |
+| Call and step budgets, loop breaker | Stops a session that repeats the same call or passes a step limit | <span class="badge building">Planned · v0.17</span> |
 | Agent identity | Each agent or key has its own credential. Today the HTTP listener takes one bearer token | <span class="badge building">Planned · v0.17</span> |
 | Single sign-on and groups | Validates tokens from the company identity provider and maps groups to policy | <span class="badge building">Planned · v0.19</span> |
 | Tool-spend budgets | Caps on the money a tool moves, such as total refunds per day | <span class="badge building">Planned · v0.21</span> |
@@ -106,7 +107,7 @@ A check placed inside the agent's own code, for agents that call tools directly 
 
 | Feature | What it will do | Release |
 |---|---|---|
-| Signed releases and a component list | Sigstore signatures and a software bill of materials on every release artifact. Checksums ship today | <span class="badge building">Planned · v0.16</span> |
+| Signed releases and a component list | Sigstore signatures and a software bill of materials on every release artifact. SHA-256 sums ship today, with the static Linux binaries | <span class="badge building">Planned · v0.17</span> |
 | Model-call ledger entries | Each model decision, its cost and its session recorded in the same chain as tool decisions | <span class="badge building">Planned · v0.17</span> |
 | Web console | A thin view served by the gate: ledger explorer, approvals inbox, budgets and changed-tool notices | <span class="badge building">Planned · v0.20</span> |
 | Compliance mappings | Tags evidence to SOC 2, EU AI Act, ISO 42001 and OWASP agentic risks. Evidence for an audit, not a claim of compliance | <span class="badge building">Planned · v0.20</span> |
@@ -132,6 +133,6 @@ The planned Cloud services belong to phase 4. They run as a service, so they hav
 ## How to read this page
 
 - A status of **Shipping** means the feature is in the released binary. **Partial** means some of it works today, and the row says which part. **Planned** means it is not built.
-- Planned commands and flags are named in prose here and not as commands, because they do not exist yet. Every command shown on the other pages exists in v0.15.0.
+- Planned commands and flags are named in prose here and not as commands, because they do not exist yet. Every command shown, here and on the other pages, exists in v0.16.0.
 - When a release ships, its rows move to the pages that document them and take that release's badge.
-- [FAQ & limitations](/docs/faq#known-limitations) lists what v0.15.0 does not do, with the planned release for each limit.
+- [FAQ & limitations](/docs/faq#known-limitations) lists what v0.16.0 does not do, with the planned release for each limit.
