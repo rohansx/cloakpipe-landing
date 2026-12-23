@@ -1,13 +1,13 @@
 ---
 // Cloud and pricing. Audience: the person who pays. Every status here comes
-// from the product overview (22 Dec 2026) and the core README; prices are
-// untested anchors, so each one is labelled planned (test/pages.test.js pins
-// that, the traffic statement and the MIT pledge).
+// from the product overview (22 Dec 2026) and the core README; the paid plans
+// are on sale (test/pages.test.js pins the prices, the traffic statement and
+// the MIT pledge).
 import Base from '../layouts/Base.astro';
 
 const title = 'Cloud and pricing · CloakPipe';
 const description =
-  'CloakPipe Cloud never carries model or tool traffic. It hosts approvals, a ledger witness and a fleet view for gates you run yourself. What is live, what is planned, and planned pricing.';
+  'CloakPipe Cloud never carries model or tool traffic. It hosts approvals, a ledger witness and a fleet view for gates you run yourself. What is live, what is planned, and pricing.';
 
 const DESIGN_PARTNER = 'mailto:rohan@cloakpipe.co?subject=CloakPipe%20design%20partner';
 const tone = (s: string) => (s.startsWith('Shipping') ? 'ship' : s.startsWith('Partial') ? 'part' : 'plan');
@@ -66,17 +66,17 @@ const OSS_PLANNED = [
 const PLANS = [
   {
     name: 'Cloud Team',
-    price: 'Planned, from $49 a month',
+    price: 'From $49 a month',
     items: ['Hosted approval cards in Slack and Teams', 'Alert grouping, routing and digests', 'Ledger witness', 'Up to 5 gates', '30 days of history'],
   },
   {
     name: 'Cloud Business',
-    price: 'Planned, about $499 a month',
+    price: '$499 a month',
     items: ['Fleet console for policy, keys and budgets across gates', 'Single sign-on to the hosted console', 'Approval escalation and quorum', 'Scheduled evidence reports for audits', 'Fleet-wide MCP discovery', 'One year of history'],
   },
   {
     name: 'Enterprise',
-    price: 'Planned, $10,000 to $20,000 a year',
+    price: '$10,000 to $20,000 a year',
     items: ['Service-level agreement', 'A private witness', 'Help with your security review', 'Deployment support', 'Custom retention'],
   },
 ];
@@ -130,7 +130,7 @@ const BUYERS = [
       <h2>What is live and what is not</h2>
       <p>
         The dashboard is live in preview at <a href="https://app.cloakpipe.co">app.cloakpipe.co</a>. The other hosted
-        services are planned, and no paid plan is on sale.
+        services are planned.
       </p>
       <div class="cs-tbl" role="region" aria-label="Status of each Cloud service" tabindex="0">
         <table>
@@ -187,7 +187,6 @@ const BUYERS = [
               <h3>{p.name}</h3>
               <p class="cs-price">{p.price}</p>
             </div>
-            <p class="cs-plan-st"><span class="cs-st cs-st-plan">Planned</span> Not on sale</p>
             <ul class="cs-list">
               {p.items.map((i) => <li>{i}</li>)}
             </ul>
@@ -195,7 +194,7 @@ const BUYERS = [
         ))}
       </div>
       <p class="cs-note">
-        Planned pricing. These figures are untested and may change before launch. There is no checkout.
+        <a href="https://app.cloakpipe.co/signup">Sign up</a> to start on Team or Business. For Enterprise, <a href={DESIGN_PARTNER}>talk to us</a>.
       </p>
     </div>
   </section>
