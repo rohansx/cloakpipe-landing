@@ -4,6 +4,7 @@ import LogoMark from './LogoMark.astro';
 import { GH_URL } from '../lib/github';
 
 const CONTACT = 'mailto:rohan@cloakpipe.co';
+const STARTUPS_PROGRAM = 'https://claude.com/programs/startups';
 const DESIGN_PARTNERS = 'mailto:rohan@cloakpipe.co?subject=CloakPipe%20design%20partner';
 ---
 <footer>
@@ -14,6 +15,9 @@ const DESIGN_PARTNERS = 'mailto:rohan@cloakpipe.co?subject=CloakPipe%20design%20
           <LogoMark /> CloakPipe
         </div>
         <p>Policy enforcement for AI-agent tool calls. A self-hosted, MIT-licensed gate: model proposes, code disposes.</p>
+        <a class="program-badge" href={STARTUPS_PROGRAM} target="_blank" rel="noopener">
+          <i class="pb-claude" aria-hidden="true"></i><span>Part of</span> Claude for Startups <span>by</span><i class="pb-anthropic" aria-hidden="true"></i>Anthropic
+        </a>
       </div>
       <div class="foot-col">
         <h3>Product</h3>
