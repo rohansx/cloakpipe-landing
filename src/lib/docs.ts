@@ -14,7 +14,9 @@ export const DOCS: DocGroup[] = [
     label: 'Declare, enforce, prove',
     items: [
       { title: 'MCP tool gate', href: '/docs/mcp-gate' },
+      { title: 'Claude Code hook', href: '/docs/hook' },
       { title: 'Manifest reference', href: '/docs/manifest' },
+      { title: 'Agent audit', href: '/docs/audit' },
       { title: 'Drafting a contract', href: '/docs/infer' },
       { title: 'Policy (Cedar)', href: '/docs/policy' },
       { title: 'Approvals', href: '/docs/approvals' },

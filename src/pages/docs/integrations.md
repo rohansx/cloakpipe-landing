@@ -15,6 +15,8 @@ The gate works with any MCP host that starts servers as a command over stdio: yo
 | Hosts that connect to the gate over HTTP (`--listen`), and HTTP MCP servers behind it (`--upstream-url`) | <span class="badge oss">v0.13</span> |
 | Webhooks (Slack, Discord, any HTTPS receiver) and OpenTelemetry | <span class="badge oss">v0.13</span> |
 | Approval brokers: any service that implements the open protocol ([Approvals](/docs/approvals)) | <span class="badge oss">v0.14</span> |
+| Claude Code's built-in tools, through a `PreToolUse` hook ([Claude Code hook](/docs/hook)) | <span class="badge next">v0.16</span> |
+| Agent frameworks that run their own tools, through `POST /decide` ([MCP tool gate](/docs/mcp-gate#decisions-for-a-frameworks-own-tools)) | <span class="badge next">v0.16</span> |
 
 In every snippet below, `npx -y @acme/support-mcp` stands for your server's original command. Use **absolute paths**: hosts start servers from a directory you do not control. The gate logs to stderr, which hosts show in their MCP logs.
 

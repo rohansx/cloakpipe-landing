@@ -49,10 +49,13 @@ const OSS_NOW = [
   'Signed webhooks, OpenTelemetry spans and a JSONL log',
   'Personal-data masking for model traffic and tool calls',
   'Attack proof runs against a live agent',
+  'A report of what local Claude Code and Codex sessions did',
+  'A Claude Code hook that gates built-in tools',
+  'A decision endpoint for frameworks that run their own tools',
 ];
 
 const OSS_PLANNED = [
-  { item: 'Sessions and tasks, loop breaker, MCP discovery', status: 'Planned · v0.16' },
+  { item: 'Sessions and tasks, call budgets, loop breaker, MCP discovery', status: 'Planned · v0.17' },
   { item: 'Virtual keys, roles and a provider key vault', status: 'Planned · v0.17' },
   { item: 'Token and dollar budgets, tool-call checks on model responses', status: 'Planned · v0.18' },
   { item: 'Python SDK and a self-hosted Slack approval app', status: 'Planned · v0.18' },
@@ -160,7 +163,7 @@ const BUYERS = [
         <p>Everything that enforces or proves. Self-hosted, no account.</p>
         <div class="cs-oss-cols">
           <div>
-            <h4><span class="cs-st cs-st-ship">Shipping</span> in v0.15.0</h4>
+            <h4><span class="cs-st cs-st-ship">Shipping</span> in v0.16.0</h4>
             <ul class="cs-list">
               {OSS_NOW.map((i) => <li>{i}</li>)}
             </ul>

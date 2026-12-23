@@ -1,7 +1,8 @@
 // Docs for v0.15.0 (tagged 24 November 2026): `mcp-proxy --capture`,
 // `cloakpipe infer` (a draft manifest from captured calls, `--diff` for drift)
 // and `cloakpipe prove` (a live agent through an attack pack, gate off and on).
-// New things carry the v0.15 badge (`badge next`, the newest release).
+// New things carry the v0.15 badge, `badge oss` since v0.16.0 shipped
+// (23 December 2026); test/docs-v016.test.js covers what v0.16.0 added.
 //
 // test/fixtures/cli-v0.15.json is the --help of the released image
 // ghcr.io/rohansx/cloakpipe:0.15.0 (scripts/cli-fixture.mjs, hidden flags
@@ -23,7 +24,7 @@ const page = (slug) => read(`${DOCS_DIR}/${slug}.md`);
 
 const CLI014 = JSON.parse(read('test/fixtures/cli-v0.14.json'));
 const CLI015 = JSON.parse(read('test/fixtures/cli-v0.15.json'));
-const V015 = '<span class="badge next">v0.15</span>';
+const V015 = '<span class="badge oss">v0.15</span>';
 const CAPTURE = ['--capture', '--capture-max-age', '--capture-shapes'];
 
 /** Code in a Markdown page: fenced blocks plus inline code spans. */
@@ -50,13 +51,15 @@ function invocations(md) {
   return out;
 }
 
-/** The commands and flags a page shows that v0.14.0 does not have. */
+/** The commands and flags a page shows that v0.15.0 added (not in v0.14.0).
+ * What v0.16.0 added is left to test/docs-v016.test.js. */
 function newIn015(md) {
   const found = [];
   for (const { path, flags, text } of invocations(md)) {
+    if (!CLI015.commands[path]) continue;
     if (!CLI014.commands[path]) found.push(`cloakpipe ${path} (${text})`);
     const known = new Set([...(CLI014.commands[path] ?? []), ...(CLI014.hidden[path] ?? []), ...CLI014.commands['(root)']]);
-    for (const f of flags) if (!known.has(f)) found.push(`${f} (${text})`);
+    for (const f of flags) if (!known.has(f) && CLI015.commands[path].includes(f)) found.push(`${f} (${text})`);
   }
   return found;
 }
@@ -144,19 +147,6 @@ test('the prove page covers shadow vs enforce, sandboxes, the verified audit pac
   assert.match(md, /exits 1/);
   for (const r of ['scope_mismatch', 'undeclared_tool', 'approval_required', 'reconcile_before_retry', 'argument_invalid']) assert.ok(md.includes(r), `prove names ${r}`);
   assert.match(md, /not a guarantee/i, 'says what a passing report does not show');
-});
-
-test('nothing after v0.15.0 is documented as shipped', () => {
-  for (const p of docPages()) {
-    const src = read(p);
-    assert.doesNotMatch(src, /support-injection|gen_ai\.tool/, `${p} describes something v0.15.0 does not ship`);
-    // A later release may be named only as a plan: on a line that carries the
-    // "Planned · <release>" badge, or says "planned" in words.
-    for (const line of src.split('\n').filter((l) => /v0\.(?:1[6-9]|[2-9]\d)/.test(l))) {
-      assert.match(line, /badge building">Planned · (?:v0\.\d\d|1\.0)<|\bplanned\b/i, `${p} names a later release without marking it planned: ${line.trim().slice(0, 120)}`);
-    }
-    assert.doesNotMatch(src, /badge (?:oss|next)">(?:Planned|v0\.(?:1[6-9]|[2-9]\d)|1\.0)</, `${p}: a planned release under a shipped badge`);
-  }
 });
 
 test('the changelog and home page carry v0.15.0', () => {

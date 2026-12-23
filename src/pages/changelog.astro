@@ -15,7 +15,9 @@ const frontmatter = {
 ---
 <Docs frontmatter={frontmatter}>
   <p class="changelog-lede">
-    <strong>v0.15.0</strong> (24 November 2026) adds <code>cloakpipe infer</code>, which drafts a manifest from tool calls
+    <strong>v0.16.0</strong> (23 December 2026) adds <code>cloakpipe audit</code>, which reports what local Claude Code and Codex
+    sessions did, <code>cloakpipe hook</code>, which puts Claude Code's built-in tools under the gate, a decision endpoint for
+    frameworks that run their own tools, and static Linux binaries. <strong>v0.15.0</strong> (24 November 2026) adds <code>cloakpipe infer</code>, which drafts a manifest from tool calls
     captured in shadow mode, and <code>cloakpipe prove</code>, which runs a live agent through an attack pack with the gate off
     and on. <strong>v0.14.0</strong> (29 October 2026) sends approvals through a broker: the gate files a signed request carrying
     only the arguments the manifest lists in <code>approval.show</code>, and verifies every receipt the broker hands back

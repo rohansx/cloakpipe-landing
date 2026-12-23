@@ -378,7 +378,7 @@ test('fits your stack: the first five minutes as three steps, then the hosts', (
   assert.deepEqual(steps.map((s) => s[0]), ['01 Install', '02 Wrap your MCP server', '03 See the first refusal']);
   assert.equal(steps[0][1], INSTALL);
   assert.match(steps[1][1], /^cloakpipe mcp-proxy --upstream "[^"]+" --manifest \S+$/);
-  for (const flag of ['--upstream', '--manifest']) assert.ok(JSON.parse(read('test/fixtures/cli-v0.15.json')).commands['mcp-proxy'].includes(flag), `${flag} is a real flag`);
+  for (const flag of ['--upstream', '--manifest']) assert.ok(JSON.parse(read('test/fixtures/cli-v0.16.json')).commands['mcp-proxy'].includes(flag), `${flag} is a real flag`);
   assert.match(steps[2][1], /deny scope_mismatch at \/to/);
   const hosts = [...html.matchAll(/<span><i class="host-i hi-[a-z]+" aria-hidden="true"><\/i>([^<]+)<\/span>/g)].map((m) => m[1]);
   assert.deepEqual(hosts, ['Claude Code', 'Cursor', 'Codex', 'any MCP host']);

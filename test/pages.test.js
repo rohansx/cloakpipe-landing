@@ -98,13 +98,13 @@ test('/security build steps match the release workflow, and its commands exist',
   ]) {
     assert.ok(security.includes(step), step);
   }
-  assert.ok(security.includes("cmd: 'cargo install --locked cloakpipe-cli@0.15.0'"));
+  assert.ok(security.includes("cmd: 'cargo install --locked cloakpipe-cli@0.16.0'"));
   assert.match(security, /V=v0\.16\.0; F=cloakpipe-\$V-x86_64-unknown-linux-musl\.tar\.gz/);
   assert.ok(security.includes('sha256sum -c $F.sha256'));
   assert.ok(security.includes('cloakpipe verify audit-pack.tar --key <gate public key'));
 
-  // Every cloakpipe command and flag in a code block is in the v0.15.0 CLI.
-  const cli = JSON.parse(read('test/fixtures/cli-v0.15.json')).commands;
+  // Every cloakpipe command and flag in a code block is in the v0.16.0 CLI.
+  const cli = JSON.parse(read('test/fixtures/cli-v0.16.json')).commands;
   const lines = [...security.matchAll(/cmd: (['`])([^'`]+)\1/g)].flatMap((m) => m[2].split('\\n'));
   const ours = lines.filter((l) => l.startsWith('cloakpipe '));
   assert.equal(ours.length, 2);
@@ -127,8 +127,8 @@ test('/security has the disclosure contact and links the docs', () => {
   assert.ok(security.includes('href="/cloud"'));
 });
 
-test('pages only name cloakpipe commands that exist in v0.15.0', () => {
-  const cli = Object.keys(JSON.parse(read('test/fixtures/cli-v0.15.json')).commands);
+test('pages only name cloakpipe commands that exist in v0.16.0', () => {
+  const cli = Object.keys(JSON.parse(read('test/fixtures/cli-v0.16.json')).commands);
   for (const [name, src] of Object.entries(PAGES)) {
     for (const [, cmd] of src.matchAll(/<code>cloakpipe ([a-z-]+(?: [a-z-]+)?)<\/code>/g)) {
       assert.ok(cli.includes(cmd), `${name}: cloakpipe ${cmd}`);

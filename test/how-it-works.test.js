@@ -59,7 +59,7 @@ test('every refusal reason on the page is one the docs define', () => {
 });
 
 test('only real commands, and the links the page promises', () => {
-  const cli = Object.keys(JSON.parse(read('test/fixtures/cli-v0.15.json')).commands);
+  const cli = Object.keys(JSON.parse(read('test/fixtures/cli-v0.16.json')).commands);
   for (const [, cmd] of body.matchAll(/cloakpipe ([a-z-]+(?: [a-z-]+)?)<\/code>/g)) assert.ok(cli.includes(cmd), `cloakpipe ${cmd}`);
   for (const href of ['/docs/quickstart', '/security']) assert.ok(body.includes(`href="${href}"`), `links ${href}`);
   assert.match(body, /class="btn btn-lg btn-cta" href="\/docs\/quickstart">Get started/);
