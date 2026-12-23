@@ -645,7 +645,7 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
   .slack-h i { font: 500 10px var(--mono); font-style: normal; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 5px; border-radius: 4px; background: var(--surface-2); color: var(--text-3); }
   .slack-h span { margin-left: auto; font: 400 12px var(--mono); color: var(--text-3); }
   .slack-t { margin-top: 10px !important; font-size: 14.5px; color: var(--text); }
-  .slack dl { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 4px 28px; margin: 12px 0 14px; }
+  .slack dl { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 12px 0 14px; }
   .slack dt { font: 400 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); } .slack dd { margin: 2px 0 0; font: 500 13.5px var(--mono); color: var(--text); }
   .verify { display: flex; flex-direction: column; justify-content: center; min-height: 138px; } .verify .vf { font: 400 12.5px/1.9 var(--mono); color: var(--text); overflow-wrap: anywhere; } .verify .vf.dim { color: var(--text-3); }
   .verify i { font-style: normal; color: var(--text-3); } .verify b { font-weight: 500; color: var(--accent); }
@@ -661,7 +661,7 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
   .faq dt { font: 500 17px/1.3 var(--sans); color: var(--text); margin-bottom: 8px; }
   .faq dd { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-3); }
   @media (max-width: 1000px) {
-    .pair, .split, .faq, .first5, .stats, .jobs { grid-template-columns: 1fr; }
+    .pair, .split, .faq, .first5, .stats, .jobs { grid-template-columns: minmax(0, 1fr); }
     .proof-strip li + li:not(.ps-badge) { padding-left: 0; border-left: 0; }
     .stats li { border-left: 0; border-top: 1px solid var(--line); } .stats li:first-child { border-top: 0; }
     .works-with { grid-template-columns: 1fr 1fr; }
@@ -745,7 +745,7 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
   .pn-parts { list-style: none; display: grid; gap: 6px; }
   .pn-parts.two { grid-template-columns: 1fr 1fr; }
   .pn-parts li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface-2); color: var(--text); transition: border-color 150ms ease; }
-  .jobs { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: stretch; }
+  .jobs { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-content: stretch; }
   .jobs li { display: flex; flex-direction: column; padding: 18px 20px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
   .jobs li:first-child { grid-column: 1 / -1; }
   .jobs .job-v { display: block; margin-bottom: 16px; padding: 9px 12px; border-radius: 8px; background: var(--bg); font: 400 12px/1.5 var(--mono); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -802,7 +802,7 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
   .closer .btn-quiet:hover { color: var(--text); background: none; }
 
   @media (max-width: 1000px) {
-    .how-grid, .cols3, .planes-grid, .examples.three { grid-template-columns: 1fr; }
+    .how-grid, .cols3, .planes-grid, .examples.three { grid-template-columns: minmax(0, 1fr); }
         .planes-grid { gap: 48px; }
     .examples.three .ex, .examples.three .ex:first-child, .examples.three .ex:last-child { padding: 28px 0; border-left: 0; }
     .how, .cols3 > div { padding: 32px 0; border-left: 0; border-top: 1px solid var(--line); }
@@ -811,6 +811,7 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
   }
   @media (max-width: 760px) {
     .hero { padding-top: 64px; }
+    .jobs { grid-template-columns: minmax(0, 1fr); }
     .br-d { display: none; }
     .hero-sub { flex-direction: column; align-items: flex-start; gap: 16px; }
     .hero .lede { font-size: 16.5px; }
