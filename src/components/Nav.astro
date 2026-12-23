@@ -10,7 +10,6 @@ import LogoMark from './LogoMark.astro';
 interface Props { page?: string }
 const { page = '' } = Astro.props;
 
-const QUICKSTART = '/docs/quickstart';
 const SIGN_IN = 'https://app.cloakpipe.co/login';
 const SIGN_UP = 'https://app.cloakpipe.co/signup';
 
@@ -74,7 +73,7 @@ const NAV = [
     </button>
     <GitHubStar />
     <a class="btn btn-quiet nav-desk-cta" href={SIGN_IN}>Sign in</a>
-    <a class="btn btn-cta nav-desk-cta" href={QUICKSTART}><span class="corner"></span>Get started <span class="arr">→</span></a>
+    <a class="btn btn-cta nav-desk-cta" href={SIGN_UP}><span class="corner"></span>Get started <span class="arr">→</span></a>
     <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
@@ -93,8 +92,7 @@ const NAV = [
   <div class="nav-drawer-cta">
     <GitHubStar variant="drawer" />
     <a class="btn" href={SIGN_IN}>Sign in</a>
-    <a class="btn" href={SIGN_UP}>Sign up</a>
-    <a class="btn btn-cta" href={QUICKSTART}><span class="corner"></span>Get started <span class="arr">→</span></a>
+    <a class="btn btn-cta" href={SIGN_UP}><span class="corner"></span>Get started <span class="arr">→</span></a>
   </div>
 </div>
 

@@ -210,7 +210,7 @@ test('closer: free MIT gate and two buttons, nothing else to choose from', () =>
   assert.ok(text(html).includes('Free, open-source gate (MIT)'));
   assert.match(text(html), /enforcement will never be behind a paywall/);
   const closer = html.slice(html.indexOf('<section class="closer">'), html.indexOf('<style>'));
-  assert.deepEqual([...closer.matchAll(/<a class="btn btn-lg[^"]*" href="([^"]+)"/g)].map((m) => m[1]), ['/docs/quickstart', 'https://github.com/rohansx/cloakpipe']);
+  assert.deepEqual([...closer.matchAll(/<a class="btn btn-lg[^"]*" href="([^"]+)"/g)].map((m) => m[1]), ['https://app.cloakpipe.co/signup', 'https://github.com/rohansx/cloakpipe']);
   assert.equal((closer.match(/<a /g) || []).length, 2, 'two links only: the rest live in the footer');
   for (const dead of ['/pricing', '/platform', '/trust']) assert.ok(!html.includes(`href="${dead}"`), `no link to ${dead}`);
 });
