@@ -269,8 +269,7 @@ test('nav: a Product menu, then Docs, Security, Pricing and Blog; primary CTA is
   }
   assert.match(nav, /class="nav-menu-btn"[^>]*aria-haspopup="true"[^>]*>Product/);
   assert.match(nav, /href="\/changelog">Changelog</, 'the changelog stays reachable from the drawer');
-  assert.match(nav, /href=\{QUICKSTART\}[^>]*>[\s\S]*?Get started/);
-  assert.match(nav, /const QUICKSTART = '\/docs\/quickstart'/);
+  assert.match(nav, /href=\{SIGN_UP\}[^>]*>[\s\S]*?Get started/);
   assert.doesNotMatch(nav, /Join the waitlist/);
   assert.doesNotMatch(read('src/partials/index.html'), /class="btn btn-lg btn-cta" href="\/waitlist"/, 'waitlist is not the primary home CTA');
 });
@@ -291,15 +290,15 @@ test('CI runs the unit tests and the site build on pull requests', () => {
   assert.match(wf, /npm run test:site/);
 });
 
-test('nav: Sign in goes to the Cloud dashboard; Sign up is in the drawer only, so the desktop bar has one primary button', () => {
+test('nav: Sign in goes to the Cloud dashboard; Get started is the sign-up button, on the desktop bar and in the drawer', () => {
   const nav = read('src/components/Nav.astro');
   assert.match(nav, /const SIGN_IN = 'https:\/\/app\.cloakpipe\.co\/login'/);
   assert.match(nav, /const SIGN_UP = 'https:\/\/app\.cloakpipe\.co\/signup'/);
   const desk = nav.slice(nav.indexOf('<div class="nav-right">'), nav.indexOf('</nav>'));
   const drawer = nav.slice(nav.indexOf('<div class="nav-drawer-cta">'), nav.indexOf('<script'));
   assert.match(desk, /class="btn btn-quiet nav-desk-cta" href=\{SIGN_IN\}>Sign in</);
-  assert.doesNotMatch(desk, /SIGN_UP/, 'no Sign up button beside Get started');
   assert.match(drawer, /href=\{SIGN_IN\}[^>]*>Sign in</);
-  assert.match(drawer, /href=\{SIGN_UP\}[^>]*>Sign up</);
-  assert.ok(desk.indexOf('href={SIGN_IN}') < desk.indexOf('href={QUICKSTART}'), 'Get started stays the last, primary CTA');
+  assert.match(drawer, /href=\{SIGN_UP\}[^>]*>[\s\S]*?Get started/);
+  assert.doesNotMatch(drawer, />Sign up</, 'one sign-up button, not two');
+  assert.ok(desk.indexOf('href={SIGN_IN}') < desk.indexOf('href={SIGN_UP}'), 'Get started stays the last, primary CTA');
 });
