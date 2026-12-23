@@ -6,9 +6,9 @@
   "trailingSlash": false,
   "redirects": [
     { "source": "/:page(docs).html", "destination": "/:page", "permanent": true },
-    { "source": "/pricing(\\.html)?", "destination": "/", "permanent": false },
+    { "source": "/pricing(\\.html)?", "destination": "/cloud", "permanent": false },
     { "source": "/platform(\\.html)?", "destination": "/", "permanent": false },
-    { "source": "/trust(\\.html)?", "destination": "/", "permanent": false },
+    { "source": "/trust(\\.html)?", "destination": "/security", "permanent": false },
     { "source": "/integrations(\\.html)?", "destination": "/docs/integrations", "permanent": true },
     { "source": "/playground(\\.html)?", "destination": "/", "permanent": true },
     { "source": "/dashboard(\\.html)?", "destination": "/", "permanent": true },

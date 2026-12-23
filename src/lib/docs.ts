@@ -35,6 +35,7 @@ export const DOCS: DocGroup[] = [
     items: [
       { title: 'Integrations', href: '/docs/integrations' },
       { title: 'Docker', href: '/docs/docker' },
+      { title: 'Roadmap', href: '/docs/roadmap' },
       { title: 'Comparison', href: '/docs/comparison' },
       { title: 'FAQ & limitations', href: '/docs/faq' },
       { title: 'Changelog', href: '/changelog' },

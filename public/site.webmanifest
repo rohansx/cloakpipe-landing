@@ -1,7 +1,7 @@
 {
   "name": "CloakPipe",
   "short_name": "CloakPipe",
-  "description": "Policy enforcement for AI-agent tool calls.",
+  "description": "Open-source control plane for AI agents.",
   "start_url": "/",
   "display": "browser",
   "background_color": "#0B0F0C",

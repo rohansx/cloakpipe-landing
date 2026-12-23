@@ -120,6 +120,6 @@ unless { context.task has refundable && context.task.refundable == true };
 
 ## Limits
 
-- Counters count calls, not amounts. A budget in money (sum of refunds per day) is <span class="badge building">Roadmap</span>.
+- Counters count calls, not amounts. A budget in money (sum of refunds per day) is <span class="badge building">Planned · v0.21</span>.
 - There is no Cedar schema validation yet: a typo in an attribute name is found when a call evaluates it, and that call is refused as `fail_closed`.
 - One policy file per manifest.

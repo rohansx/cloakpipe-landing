@@ -155,7 +155,9 @@ test('the status tables put the new features under v0.13', () => {
   ]) {
     assert.ok(row(page(slug), re).includes(UNREL), `${slug}: ${re} row is v0.13`);
   }
-  assert.ok(row(page('index'), /hosted/i).includes(ROADMAP), 'a hosted plane stays roadmap');
+  const cloud = row(page('index'), /(?<!self-)hosted/i);
+  assert.match(cloud, /badge building">Planned</, 'the hosted Cloud services stay planned');
+  assert.match(cloud, /badge pre">Partial<\/span> the dashboard is in preview/, 'only the Cloud dashboard is in preview');
 });
 
 // ---------------------------------------------------------------------------
@@ -290,7 +292,7 @@ test('the Slack and Discord descriptions match the payloads the gate sends', () 
 test('the events page states the delivery limits the code has', () => {
   const md = page('events');
   for (const s of ['1024', 'three tries', '5 s', 'never delays', 'changes it']) assert.ok(md.includes(s), `events mentions ${s}`);
-  assert.match(md, /hosted[^\n]*not built|not built[^\n]*hosted/i, 'no hosted plane');
+  assert.match(md, /badge building">Planned<[^\n]*Hosted[^\n]*are planned/, 'hosted alert grouping and routing is planned');
   assert.match(md, /each webhook[^\n]*badge building|badge building[^\n]*each webhook/i, 'per-webhook secrets are roadmap');
 });
 

@@ -85,6 +85,6 @@ Pass `--tsa-root` and `--rekor-key` to the gate when you use your own TSA or Rek
 
 ## Roadmap
 
-- <span class="badge building">Roadmap</span> Gate signing keys in a KMS or HSM (AWS KMS, GCP KMS, PKCS#11), so a host compromise does not expose the key.
+- <span class="badge building">Planned · 1.0</span> Gate signing keys in a KMS or HSM (AWS KMS, GCP KMS, PKCS#11), so a host compromise does not expose the key.
 - <span class="badge building">Roadmap</span> Signed key rotation and revocation records in the ledger.
 - <span class="badge building">Roadmap</span> Signed manifests, verified by the gate at start-up.

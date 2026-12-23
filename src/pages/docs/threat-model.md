@@ -44,7 +44,7 @@ An agent's model proposes tool calls. Those proposals can be wrong because the m
 - **What a tool does with an allowed call.** If `send_email` to the customer is allowed, the gate does not inspect the body for leaked data or check what the tool server actually does. Constrain arguments as tightly as the job allows (`enum`, `pattern`, `max_len`, `one_of_context`).
 - **Tool results and descriptions.** Results come back unchanged, so a tool server that returns injected text is not detected. Up to v0.12.0, `tools/list` also passes through without pinning. <span class="badge oss">v0.13</span> With a tools lock, or within a session even without one, a tool whose description or schema changes is hidden and refused as `tool_drift`; a tool that was already malicious when you pinned it is not detected.
 - **The model's intent.** The gate judges the call, not why it was made. A call that is within the contract but still wrong for the situation goes through. Approval exists for the cases where that matters.
-- **Other transports.** Up to v0.12.0, only MCP over stdio is gated. <span class="badge oss">v0.13</span> MCP over Streamable HTTP is gated too. Tool calls inside LLM API responses are <span class="badge building">Roadmap</span>.
+- **Other transports.** Up to v0.12.0, only MCP over stdio is gated. <span class="badge oss">v0.13</span> MCP over Streamable HTTP is gated too. Tool calls inside LLM API responses are <span class="badge building">Planned · v0.18</span>.
 
 ## Host compromise
 
@@ -54,7 +54,7 @@ An attacker with control of the gate's host can stop the gate, change its config
 - entries already sealed in an **anchored epoch** cannot be replaced or back-dated without contradicting the TSA timestamp and the public Rekor entry;
 - entries written **after** the compromise, or not yet anchored, can be forged with the stolen key. Anchor often (`--anchor-interval`) to shrink that window, and use `cloakpipe verify --require-anchors` when you need everything anchored.
 
-Keeping the signing key in a KMS or HSM, so a host compromise does not reveal it, is <span class="badge building">Roadmap</span>. See [Keys](/docs/keys).
+Keeping the signing key in a KMS or HSM, so a host compromise does not reveal it, is <span class="badge building">Planned · 1.0</span>. See [Keys](/docs/keys).
 
 ## Failure behaviour
 

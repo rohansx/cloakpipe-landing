@@ -3,6 +3,12 @@
 The CloakPipe marketing site and docs ([cloakpipe.co](https://cloakpipe.co)): a static
 [Astro](https://astro.build) site, deployed by Vercel on every push to `main`.
 
+CloakPipe is positioned as the open-source control plane for AI agents: two traffic planes (the tool plane,
+which is the MCP gate, and the LLM plane, an OpenAI- and Anthropic-compatible gateway) on one shared core.
+The site leads with that direction ahead of the product, so every claim carries a status: `Shipping`,
+`Partial` or `Planned · v0.NN`. v0.15.0 ships the MCP gate and an LLM proxy that masks personal data; the
+rest is planned and listed on `/docs/roadmap`. Nothing planned may read as shipping, and the tests enforce it.
+
 ```sh
 npm ci
 npm run dev        # http://localhost:4321
@@ -15,10 +21,12 @@ npm run test:site  # build + link check
 - Pages: `src/pages/` (docs are Markdown in `src/pages/docs/`, sidebar order in `src/lib/docs.ts`).
 - Page bodies: `src/partials/*.html`; shared chrome: `src/components/`, `src/layouts/`.
 - Headers, redirects and the Content-Security-Policy: `vercel.json`.
-- Pages: home, `/docs/*`, `/blog`, `/changelog` and `/waitlist`. The old pricing, platform, trust,
-  integrations, playground and dashboard pages are gone; `vercel.json` redirects their URLs.
+- Pages: home, `/cloud` (Cloud and pricing), `/security`, `/docs/*` (including `/docs/roadmap`), `/blog`,
+  `/changelog`, `/waitlist`, `/privacy` and `/terms`. The old pricing, platform, trust, integrations, playground
+  and dashboard pages are gone; `vercel.json` redirects their URLs (`/pricing` to `/cloud`, `/trust` to `/security`).
 - CI (`.github/workflows/ci.yml`) runs `npm test` and `npm run test:site` on every pull request.
-  `test/site-content.test.js` also fails on retired positioning phrases.
+  `test/site-content.test.js` also fails on retired positioning phrases, and `test/docs.test.js` holds every
+  docs page to one statement about CloakPipe Cloud (dashboard live in preview, the other services planned).
 - Waitlist: page `src/pages/waitlist.astro`, Vercel Function `api/waitlist.js` (logic in `api/_lib/`, tests in
   `test/`), Google Apps Script `apps-script/Code.gs`.
 
@@ -27,7 +35,7 @@ The product itself is open source at [rohansx/cloakpipe](https://github.com/roha
 ## Waitlist setup
 
 The primary call to action is the open-source quick start (`/docs/quickstart`). `/waitlist` is secondary: it
-is "Hosted alerts & approvals (Team): tell us you want it", the count of teams that want a hosted plane,
+is "Hosted alerts & approvals (Team): tell us you want it", the count of teams that want the planned Cloud services,
 de-duplicated by organisation, so company and a "wants hosted alerts/approvals" checkbox are required. The form
 posts to the Vercel Function `POST /api/waitlist` (`api/waitlist.js`), which checks the request (method, origin,
 rate limit, honeypot, timing, field validation and limits, formula neutralisation) and forwards the clean row

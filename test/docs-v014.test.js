@@ -267,15 +267,17 @@ test('approving by hand still works without a broker', () => {
   assert.deepEqual(Object.keys(JSON.parse(marker[1])).sort(), Object.keys(BROKER.denial_marker).sort());
 });
 
-test('CloakPipe Cloud is a broker that is coming, with Slack approval cards, and nothing links a private repository', () => {
+test('CloakPipe Cloud approves a held call in preview, Slack and Teams approval cards are planned, and nothing links a private repository', () => {
   const md = page('approvals');
   const cloud = md.split('\n').filter((l) => /CloakPipe Cloud/.test(l));
-  assert.ok(cloud.length >= 1, 'the approvals page names CloakPipe Cloud as a broker');
-  for (const l of cloud) {
-    assert.ok(l.includes(ROADMAP), `Cloud line has the Roadmap badge: ${l.slice(0, 100)}`);
-    assert.match(l, /coming soon/i);
-  }
-  assert.ok(cloud.some((l) => /Slack/.test(l) && /approval cards/.test(l)), 'Slack approval cards are coming');
+  assert.ok(cloud.length >= 3, 'the approvals page names CloakPipe Cloud in the status table and the text');
+  // Since December 2026 the dashboard is live in preview, so "coming soon,
+  // not deployed" is no longer true of Cloud as a whole. Only the cards are planned.
+  for (const l of cloud) assert.doesNotMatch(l, /coming soon|not deployed/i, l.slice(0, 100));
+  assert.ok(cloud.some((l) => l.startsWith('|') && /held call can be approved in the dashboard, in preview/.test(l) && l.includes('<span class="badge pre">Partial</span>')), 'the dashboard row is Partial');
+  const cards = cloud.filter((l) => /Slack/.test(l) && /approval cards/.test(l));
+  assert.ok(cards.length >= 1, 'Slack approval cards are named');
+  for (const l of cards) assert.match(l, /planned/i, `approval cards are planned: ${l.slice(0, 100)}`);
   for (const p of docPages()) assert.doesNotMatch(read(p), /cloakpipe-cloud|github\.com\/rohansx\/cloakpipe-[a-z]/i, p);
 });
 

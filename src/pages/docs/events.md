@@ -160,8 +160,8 @@ A refused call is an error span. Spans carry no argument values, and a span's du
 
 The [Docker image](/docs/docker) takes the same settings as variables: `CLOAKPIPE_WEBHOOK_URL`, `CLOAKPIPE_WEBHOOK_SECRET_FILE`, `CLOAKPIPE_WEBHOOK_FORMAT`, `CLOAKPIPE_OTEL_ENDPOINT` and `CLOAKPIPE_EVENTS_LOG`.
 
-## Not built
+## Planned
 
 - <span class="badge building">Roadmap</span> A different secret and format for each webhook. Today one `--webhook-secret-file` and one `--webhook-format` apply to every `--webhook`.
 - <span class="badge building">Roadmap</span> Delivery that survives a restart.
-- <span class="badge building">Roadmap</span> A hosted plane on top of these events: grouping repeats into issues, routing by tool, approval cards in Slack, escalation and digests. It is not built (the open-source gate can already file approvals with a broker you run: see [Approvals](/docs/approvals)), and nothing is sent to a hosted service; if you want it, [tell us on the waitlist](/waitlist).
+- <span class="badge building">Planned</span> Grouping repeats into issues, routing by tool, escalation and digests, as a Cloud service on top of these events. CloakPipe Cloud is live in preview at app.cloakpipe.co: sign-in works and a held call can be approved in the dashboard. Hosted Slack and Teams approval cards, alert grouping and routing, the ledger witness and the fleet console are planned. Cloud never carries model or tool traffic. See [Cloud](/cloud). Until then nothing is sent to CloakPipe unless you point a webhook or a broker at it, and the open-source gate can already file approvals with a broker you run: see [Approvals](/docs/approvals).

@@ -24,7 +24,7 @@ description: Every cloakpipe mcp-proxy flag, the order in which a tools/call is 
 | Event delivery: `--webhook`, `--otel-endpoint`, `--events-log` ([Alerts & events](/docs/events)) | <span class="badge oss">v0.13</span> |
 | Approvals through a broker: `--approvals-url`, `--approvals-secret-file`, `--approvals-poll-interval`, the `approval_denied` refusal ([Approvals](/docs/approvals)) | <span class="badge oss">v0.14</span> |
 | Local capture of tool calls for `cloakpipe infer`: `--capture`, `--capture-shapes`, `--capture-max-age` ([Drafting a contract](/docs/infer)) | <span class="badge next">v0.15</span> |
-| SSE response streams and a `GET /mcp` stream for HTTP agents; HTTP servers behind `--server` | <span class="badge building">Roadmap</span> |
+| SSE response streams and a `GET /mcp` stream for HTTP agents; HTTP servers behind `--server` | <span class="badge building">Planned · v0.19</span> |
 
 ## Usage
 
@@ -199,7 +199,7 @@ The gate prints `cloakpipe: MCP over HTTP listening on http://127.0.0.1:8900/mcp
 
 - `POST /mcp` takes one JSON-RPC message. A request gets one `application/json` response; a notification gets `202`.
 - `initialize` issues an `Mcp-Session-Id`, which every later request must carry: `400` without one, `404` for an unknown one. `DELETE /mcp` ends the session. All sessions share the upstream, and the gate forwards each request under an id of its own, so sessions never get each other's replies.
-- `GET /mcp` is `405`: there is no server-to-client stream, so server notifications (progress, `tools/list_changed`) are not relayed to HTTP agents. SSE response streams and a `GET /mcp` stream are <span class="badge building">Roadmap</span>.
+- `GET /mcp` is `405`: there is no server-to-client stream, so server notifications (progress, `tools/list_changed`) are not relayed to HTTP agents. SSE response streams and a `GET /mcp` stream are <span class="badge building">Planned · v0.19</span>.
 - `GET /health` answers `{"status":"ok","release":…,"release_digest":…}` and needs no token.
 - A browser `Origin` header must be a loopback origin or the gate's own, which blocks DNS rebinding. With `--listen-token-file`, every `/mcp` request needs `Authorization: Bearer <token>`. The gate warns when it binds a non-loopback address; do that only with a token.
 - Ctrl-C or SIGTERM stops it. Side-effecting calls still in flight are recorded as `unknown`, as over stdio.
@@ -214,7 +214,7 @@ cloakpipe mcp-proxy --manifest cloakpipe.manifest.yaml \
 
 The gate POSTs each message with the given headers (an `env:VAR` value is read at start-up), accepts a JSON or an SSE (`text/event-stream`) reply, and carries the server's `Mcp-Session-Id` and the negotiated protocol version. Transport errors fail closed: a connection error, an HTTP error status or a reply that never comes answers the agent with `upstream_unavailable` (JSON-RPC `-32003`), and a side-effecting call that was sent becomes `unknown` in the operations store and the ledger until it is reconciled.
 
-`--listen` and `--upstream-url` combine. `--upstream-url` fronts one HTTP server and cannot be combined with `--server` or `--tools-lock`, which take stdio servers (exit 2). HTTP servers behind `--server` are <span class="badge building">Roadmap</span>.
+`--listen` and `--upstream-url` combine. `--upstream-url` fronts one HTTP server and cannot be combined with `--server` or `--tools-lock`, which take stdio servers (exit 2). HTTP servers behind `--server` are <span class="badge building">Planned · v0.19</span>.
 
 ## Several servers
 

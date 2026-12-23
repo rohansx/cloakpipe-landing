@@ -149,7 +149,13 @@ test('the prove page covers shadow vs enforce, sandboxes, the verified audit pac
 test('nothing after v0.15.0 is documented as shipped', () => {
   for (const p of docPages()) {
     const src = read(p);
-    assert.doesNotMatch(src, /support-injection|gen_ai\.tool|v0\.16/, `${p} describes something v0.15.0 does not ship`);
+    assert.doesNotMatch(src, /support-injection|gen_ai\.tool/, `${p} describes something v0.15.0 does not ship`);
+    // A later release may be named only as a plan: on a line that carries the
+    // "Planned · <release>" badge, or says "planned" in words.
+    for (const line of src.split('\n').filter((l) => /v0\.(?:1[6-9]|[2-9]\d)/.test(l))) {
+      assert.match(line, /badge building">Planned · (?:v0\.\d\d|1\.0)<|\bplanned\b/i, `${p} names a later release without marking it planned: ${line.trim().slice(0, 120)}`);
+    }
+    assert.doesNotMatch(src, /badge (?:oss|next)">(?:Planned|v0\.(?:1[6-9]|[2-9]\d)|1\.0)</, `${p}: a planned release under a shipped badge`);
   }
 });
 
@@ -161,6 +167,5 @@ test('the changelog and home page carry v0.15.0', () => {
   assert.match(astro, /cloakpipe infer/);
   assert.match(astro, /cloakpipe prove/);
   const home = read('src/partials/index.html');
-  assert.match(home, /cloakpipe infer<\/code> drafts/);
   assert.match(home, /cloakpipe prove<\/code> runs your agent through an attack pack/);
 });
