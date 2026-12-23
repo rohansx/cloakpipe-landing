@@ -104,6 +104,7 @@ test('blog post follows the house rules', () => {
 test('footer and sitemap list the blog, How it works, Cloud, Security and the roadmap', () => {
   const footer = read('src/components/Footer.astro');
   assert.ok(footer.includes('href="/blog"'), 'footer links /blog');
+  assert.ok(footer.includes("'https://linkedin.com/company/cloakpipe'"), 'footer links the company LinkedIn page');
   for (const p of ['/how-it-works', '/cloud', '/security', '/docs/roadmap']) {
     assert.ok(footer.includes(`href="${p}"`), `footer links ${p}`);
     assert.ok(read('public/sitemap.xml').includes(`<loc>https://cloakpipe.co${p}</loc>`), `sitemap lists ${p}`);
