@@ -379,7 +379,7 @@
   .ascii .cur { display: inline-block; width: .55em; height: 1.05em; background: var(--text-3); vertical-align: -.18em; }
   @keyframes af { 0% { opacity: 1; } 25%, 100% { opacity: 0; } }
 
-  @media (prefers-reduced-motion: reduce) { .ascii .af { animation: none !important; } .ascii .af:last-child { opacity: 1; } .flow .sweep, .flow .breath, .flow .ring { animation: none; } .stack, .plate, .plate-hov { transition: none; } .plate-bob, .stack-sway, .job-art * { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .ascii .af { animation: none !important; } .ascii .af:last-child { opacity: 1; } .flow .sweep, .flow .breath { animation: none; } .stack, .plate, .plate-hov { transition: none; } .plate-bob, .stack-sway, .job-art * { animation: none !important; } }
 
   /* ---------- hero: centred copy over the flow simulation ---------- */
   .hero { --signal: var(--accent); padding-top: clamp(34px, 5vh, 65px); }
@@ -405,10 +405,7 @@
   .flow .breath { transform-origin: 0 160px; animation: breath 7s ease-in-out infinite; }
   .flow .breath.b { animation-delay: -3.5s; }
   @keyframes breath { 0%, 100% { transform: scaleY(.9); } 50% { transform: scaleY(1.07); } }
-  .flow .ring { fill: none; stroke: var(--signal); transform-box: fill-box; transform-origin: center; opacity: 0; animation: ring 2.6s ease-out infinite; }
-  .flow .ring.out { animation-delay: 1.3s; } .flow:not(.pass) .ring.out { animation: none; }
-  @keyframes ring { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.75); opacity: 0; } }
-  .sim-paused .breath, .sim-paused .ring { animation-play-state: paused; }
+  .sim-paused .breath { animation-play-state: paused; }
   .sim-paused .sweep { animation-play-state: paused; opacity: 0; }
   /* The plates: real 3D. #plates sits over the middle of the drawing and is
      sized in cqw so it scales with the figure. --px/--py is the pointer over

@@ -68,7 +68,7 @@ if (el('art')) {
       return `<path d="${d}" opacity="${s && !pass ? 0.22 : 0.32 + Math.cos(i * 0.83) * 0.13}" stroke-width=".9"/>`
         + (live ? sweep('', 5 + (i % 4) * 4, 2.4 + (i % 5) * 0.55, i * 0.41) : '')
         + (live && i % 2 ? sweep(' dot', 0.01, 1.9 + (i % 3) * 0.6, i * 0.29) : '');
-    })}</g></g>`) + '<circle class="ring" cx="88" cy="160" r="38"/><circle class="ring out" cx="1092" cy="160" r="38"/>';
+    })}</g></g>`);
     // where the call is headed: the customer's inbox, an outsider's inbox, or the payment provider
     const outside = mode === 1;
     el('tool').innerHTML = refund ? '<rect x="-20" y="-14" rx="4" width="40" height="28"/><path d="M-20 -5H20M-14 7h10"/>' : outside ? '<circle cy="-6" r="7"/><path d="M-14 15c0-9 6-13 14-13s14 4 14 13"/><path d="M13 -15v8M13 -3v.5" stroke="#ff8c78" stroke-width="2"/>' : '<rect x="-19" y="-14" width="38" height="28" rx="4"/><path d="M-18 -12L0 2 18 -12"/>';
