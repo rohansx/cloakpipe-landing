@@ -60,7 +60,7 @@ test('hero: the headline is the h1, once, under the category label; the slogan t
   assert.ok(lede, 'hero has a lede');
   const l = text(lede[1]);
   assert.ok(words(l) <= 20, `lede is short (${words(l)} words)`);
-  assert.equal(l, 'Rules you write decide every tool call, and every decision is recorded.');
+  assert.equal(l, "Your agent's actions are checked before they run. You decide what goes ahead, what needs a person and what stops.");
   assert.match(hero, /<p class="hero-oss[^"]*"[^>]*>Open source\. Self-hosted\.<\/p>/, 'the licence line sits under the buttons');
   const strip = /<ul class="proof-strip[\s\S]*?<\/ul>/.exec(hero);
   assert.ok(strip, 'a strip of facts closes the hero');
@@ -210,12 +210,13 @@ test('home page title and description: the complete product, present tense', () 
   assert.doesNotMatch(d + read('src/partials/index.html'), /—/, 'no em dashes');
 });
 
-test('one visual language: no stock figures, and each problem card has its own ASCII strip', () => {
+test('one visual language: no stock figures, and each problem card has its own four-frame scene in plain words', () => {
   const html = home();
   assert.ok(!/hairline/i.test(html), 'no library figures or their styles');
   assert.ok(!('@lucasmarkes/hairline' in JSON.parse(read('package.json')).dependencies), 'dependency removed');
   assert.doesNotMatch(read('src/pages/index.astro'), /figures\.js/);
-  assert.equal((section(html, 'problem').match(/<div class="ascii ascii-(inject|runaway|norecord)" role="img" aria-label="[^"]{40,}">(<code class="af">[\s\S]*?<\/code>){4}<\/div>/g) || []).length, 3, 'each problem card has a four-frame ASCII strip written for it');
+  assert.equal((section(html, 'problem').match(/<div class="ascii ascii-(inject|runaway|norecord)" role="img" aria-label="[^"]{40,}">(<span class="af">[\s\S]*?<\/span>){4}<\/div>/g) || []).length, 3, 'each problem card has a four-frame scene written for it');
+  assert.doesNotMatch(text(section(html, 'problem')), /\$ |grep|\(\)|audit\.log/, 'the problem cards hold no commands or code');
   assert.ok(!html.includes('fig-svg'), 'the old static figures are gone');
 });
 
@@ -230,6 +231,7 @@ test('copy budget: the body copy cannot quietly grow back', () => {
     /<div class="ascii [\s\S]*?<\/div>/,
     /<div class="ascii [\s\S]*?<\/div>/,
     /<figure class="planes-fig[\s\S]*?<\/figure>/,
+    /<figure class="ticket3[\s\S]*?<\/figure>/,
     /<pre[\s\S]*?<\/pre>/,
     /<pre[\s\S]*?<\/pre>/,
     /<table[\s\S]*?<\/table>/,
@@ -268,19 +270,23 @@ test('problem: three failures, one line each', () => {
   for (const [, , p] of cards) assert.ok(words(p) <= 16 && (p.match(/\./g) || []).length === 1, `one short sentence: ${p}`);
 });
 
-test('how it works: a real rule beside the refusal, then three steps', () => {
+test('how it works: one ticket and three decisions in plain words, three steps, and the rule file behind a disclosure', () => {
   const html = section(home(), 'how');
   const t = text(html);
   assert.ok(!html.includes('class="sits'), 'the hero scene already shows where it sits');
-  assert.match(t, /No model or classifier makes the allow decision\./);
+  assert.match(t, /Fixed rules make the decision, never another AI\./);
+  const rows = [...html.matchAll(/<li class="(ok|hold|no)"><b>([^<]+)<\/b><span class="tk-v">([^<]+)<\/span><p>([^<]+)<\/p><\/li>/g)].map((m) => [m[1], m[2], m[3]]);
+  assert.deepEqual(rows, [['ok', 'Email the customer an update', 'Goes ahead'], ['hold', 'Refund $240', 'Waits for a person'], ['no', 'Forward the thread to a stranger', 'Stopped']]);
+  assert.ok(html.indexOf('class="ticket3') < html.indexOf('<details class="devs'), 'the picture comes first');
+  assert.ok(html.indexOf('<details class="devs') < html.indexOf('<pre class="term-body">'), 'the code sits inside the disclosure');
   // the rule is the manifest from examples/support-agent in the core repository, abridged
   const [rule, refusal] = [...html.matchAll(/<pre class="term-body">([\s\S]*?)<\/pre>/g)].map((m) => text(m[1]).replace(/\s+/g, ''));
   for (const s of ['release: support-agent', 'send_email', 'one_of_context: ["ticket.customer_email"]', 'max_len: 4000', 'side_effect: true', 'issue_refund', 'max: 500', 'when: "amount > 100"']) assert.ok(rule.includes(s.replace(/\s+/g, '')), `rule: ${s}`);
   for (const s of ['attacker@evil.com', 'scope_mismatch at /to', 'send_email never called', 'receipt written']) assert.ok(refusal.includes(s.replace(/\s+/g, '')), `refusal: ${s}`);
   assert.match(t.replace(/\s+/g, " "), /From ?examples\/support-agent ?, abridged\./);
   assert.doesNotMatch(t, /real output|verbatim/);
-  const steps = [...html.matchAll(/<h3><span class="step-n">0(\d)<\/span> ([A-Za-z]+)<\/h3><p>([^<]+)<\/p>/g)];
-  assert.deepEqual(steps.map((m) => m[2]), ['Declare', 'Enforce', 'Prove']);
+  const steps = [...html.matchAll(/<h3><span class="step-n">0(\d)<\/span> ([A-Za-z ]+)<\/h3><p>([^<]+)<\/p>/g)];
+  assert.deepEqual(steps.map((m) => m[2]), ['Set the rules', 'Check every action', 'Keep the record']);
   for (const m of steps) assert.ok(words(m[3]) <= 16, `${m[2]} is short`);
 });
 
