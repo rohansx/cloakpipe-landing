@@ -9,30 +9,49 @@ const GREEN = '#78edaa', RED = '#ff8c78', AMBER = '#ffcb79', GREY = '#c2caca';
 
 if (el('art')) {
   el('orb').innerHTML = repeat(8, (i) => `<ellipse rx="9" ry="21" transform="rotate(${22.5 * i})" stroke-width="1.2"/>`);
-  // Each plate is a slab: a soft shadow on the floor, an extruded edge, then a
-  // glass face with a sheen, a rim light and shading. Rear plates sit darker.
+  // Five plates, one per check, each its own layer. A plate is a slab (floor
+  // shadow, extruded edge, glass face) inside three nested groups so that the
+  // pointer parallax, the hover lift and the idle float never fight over one
+  // transform. The hit area sits on the still outer group, so a lifted plate
+  // does not slide out from under the pointer and flicker.
+  const STAGES = ['Contract', 'Arguments', 'Approval', 'Side effects', 'Ledger'];
   const R = (x, y, extra) => `<rect x="${x}" y="${y}" width="140" height="174" rx="16" ${extra}/>`;
+  const SKEW = 'matrix(.71 -.4 0 1 0 0)';
+  // the CloakPipe mark, as in the nav bar (public/brand/cloakpipe-logo.svg)
+  const MARK = '<path d="M29 20 L10 20 L0 30 L0 50 L10 60 L37 60 L47 50 L47 33 L35 33 L35 45 L32 48 L15 48 L12 45 L12 35 L15 32 L29 32 Z"/><path d="M53 40 L72 40 L82 30 L82 10 L72 0 L45 0 L35 10 L35 27 L47 27 L47 15 L50 12 L67 12 L70 15 L70 25 L67 28 L53 28 Z"/>';
   el('plates').innerHTML = repeat(5, (i) => {
-    const lit = i === 2, depth = 16;
-    // the slab's side: solid layers from the back face forward, darker than the face, with a lit back rim
-    const edge = repeat(depth, (k) => {
-      const o = depth - k, at = `${-77 + o}`, y = -90 + o * 0.45;
-      return R(at, y, `fill="${lit ? 'var(--signal)' : '#2a3430'}"${k ? '' : ` stroke="${lit ? 'var(--signal)' : '#8b9a92'}" stroke-width="1"`}`) + R(at, y, `fill="#000" opacity="${(lit ? 0.62 : 0.55) - k * 0.022}"`);
+    const depth = 16;
+    const edge = (fill, rim, dark) => repeat(depth, (k) => {
+      const o = depth - k, y = -90 + o * 0.45;
+      return R(-77 + o, y, `fill="${fill}"${k ? '' : ` stroke="${rim}" stroke-width="1"`}`) + R(-77 + o, y, `fill="#000" opacity="${dark - k * 0.022}"`);
     });
-    return `<g transform="translate(${522 + i * 34} 160)">
-<ellipse cx="14" cy="104" rx="62" ry="9" fill="#000" opacity=".55" filter="url(#soft)"/>
-${lit ? '<ellipse cx="0" cy="0" rx="70" ry="96" fill="var(--signal)" opacity=".28" filter="url(#bloom)"/>' : ''}
-<g transform="matrix(.71 -.4 0 1 0 0)">
-${edge}
-${R(-77, -90, `fill="${lit ? 'var(--signal)' : 'url(#glass)'}"`)}
-${R(-77, -90, 'fill="url(#shade)"')}
-${R(-77, -90, 'fill="url(#sheen)"')}
-${R(-77, -90, `fill="none" stroke="url(#edge)" stroke-width="1.6"`)}
-<rect x="-71" y="-84" width="128" height="162" rx="11" fill="none" stroke="#fff" stroke-opacity="${lit ? 0.35 : 0.1}"/>
+    return `<g class="plate" data-i="${i}" style="--k:${i - 2}" transform="translate(${522 + i * 34} 160)">
+<g class="plate-par"><g class="plate-hov"><g class="plate-bob" style="animation-delay:${-i * 0.9}s">
+<ellipse class="plate-floor" cx="14" cy="104" rx="62" ry="9" fill="#000" opacity=".55" filter="url(#soft)"/>
+<ellipse class="plate-bloom" cx="0" cy="0" rx="70" ry="96" fill="var(--signal)" filter="url(#bloom)"/>
+<g transform="${SKEW}">
+<g>${edge('#2a3430', '#8b9a92', 0.55)}</g><g class="plate-lit">${edge('var(--signal)', 'var(--signal)', 0.62)}</g>
+${R(-77, -90, 'fill="url(#glass)"')}${R(-77, -90, 'class="plate-lit" fill="var(--signal)"')}
+${R(-77, -90, 'fill="url(#shade)"')}${R(-77, -90, 'fill="url(#sheen)"')}
+${R(-77, -90, 'fill="none" stroke="url(#edge)" stroke-width="1.4"')}
+<rect class="plate-inner" x="-71" y="-84" width="128" height="162" rx="11" fill="none" stroke="#fff" stroke-opacity=".12"/>
 <path d="M-61 -89.2H47" stroke="#fff" stroke-opacity=".75" stroke-width="1.2" stroke-linecap="round"/>
-${i < 4 ? repeat(15, (j) => `<path d="M46 ${j * 7 - 49}h7" stroke="${lit ? '#245332' : '#728078'}"/>`) : `<ellipse rx="80" ry="80" fill="url(#light)"/><use href="#mark" transform="translate(-45 -32.5) scale(2.6)" stroke="#000" stroke-opacity=".55" stroke-width="4"/><use href="#mark" transform="translate(-46 -34) scale(2.6)" stroke="var(--signal)" stroke-width="4" filter="url(#glow)"/>`}
-${i < 4 && !lit ? R(-77, -90, `fill="#000" opacity="${(3 - i) * 0.07}"`) : ''}
-</g></g>`;
+${i < 4 ? repeat(15, (j) => `<path class="plate-tick" d="M46 ${j * 7 - 49}h7" stroke="#728078"/>`) : `<g transform="translate(-58 -41) scale(1.24)"><g transform="translate(1.2 1.6)" fill="#000" opacity=".5">${MARK}</g><g fill="var(--signal)" filter="url(#glow)">${MARK}</g></g>`}
+${R(-77, -90, `class="plate-dim" fill="#000" opacity="${(4 - i) * 0.06}"`)}
+</g></g></g></g>
+<g transform="${SKEW}">${R(-77, -90, 'class="plate-hit" fill="transparent"')}</g></g>`;
+  });
+  // pointer parallax across the stack, and the name of the plate under the pointer
+  const stack = el('plates'), fig = el('demo');
+  fig.addEventListener('pointermove', (e) => {
+    const r = fig.getBoundingClientRect();
+    stack.style.setProperty('--px', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+    stack.style.setProperty('--py', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+  });
+  fig.addEventListener('pointerleave', () => { stack.style.setProperty('--px', 0); stack.style.setProperty('--py', 0); });
+  stack.querySelectorAll('.plate').forEach((g) => {
+    g.addEventListener('pointerenter', () => { el('plate-name').textContent = STAGES[g.dataset.i]; el('plate-name').classList.add('on'); });
+    g.addEventListener('pointerleave', () => el('plate-name').classList.remove('on'));
   });
 
   let mode = 0, amount = 240, answer = '', info, on = true, view = 0;
@@ -58,6 +77,8 @@ ${i < 4 && !lit ? R(-77, -90, `fill="#000" opacity="${(3 - i) * 0.07}"`) : ''}
       : answer ? 'You approved this exact request. Payment confirmation is separate.'
       : 'Within the $100 automatic refund limit.';
     hero.classList.toggle('gate-off', !on);
+    const decided = !on ? -1 : retry ? 3 : mode === 2 && !blocked ? 2 : 1;
+    stack.querySelectorAll('.plate').forEach((g, i) => g.classList.toggle('lit', i === decided));
     el('switch').textContent = on ? 'Gate on' : 'Gate off';
     el('switch').setAttribute('aria-checked', on);
     hero.style.setProperty('--signal', invalid ? RED : !on ? GREY : pass ? GREEN : held || retry ? AMBER : RED);
@@ -162,8 +183,11 @@ if (el('reports')) {
 }
 
 // section illustrations
-const art = (id, body) => { if (el(id)) el(id).innerHTML = '<g fill="none" stroke="#85948c" stroke-width="1.2">' + body + '</g>'; };
-art('ledger', repeat(3, (i) => `<g transform="translate(${18 + 158 * i} 48) skewY(-12)" stroke="#76807c" fill="#101411">${repeat(4, (j) => `<rect x="${j * 4}" y="${-j * 4}" width="85" height="104" rx="6"/>`)}<path d="M27 45h52M27 56h40M27 67h48" stroke="#75867c"/><circle cx="36" cy="14" r="9" stroke="${GREEN}"/><path d="M32 14l3 3 6-7" fill="none" stroke="${GREEN}"/></g>${i < 2 ? `<path d="M${119 + i * 158} 79h54" stroke="${GREEN}" stroke-dasharray="3 5"/>` : ''}`));
-art('meter', repeat(45, (i) => `<path transform="translate(160 116) rotate(${i * 4.6 - 101})" d="M0 -97v${i % 4 ? 9 : 16}" stroke="${i < 32 ? GREEN : '#3d4741'}"/>`) + `<path d="M90 130A72 72 0 1 1 230 130"/><path d="M157 114l54-43-47 48Z" fill="${GREEN}" stroke="${GREEN}"/><circle cx="160" cy="116" r="9" fill="#16211a"/>`);
-art('vault', repeat(4, (i) => `<rect x="${91 + i * 9}" y="${42 - i * 6}" width="113" height="113" rx="12" fill="#101513" stroke="${i === 1 ? GREEN : '#85948c'}"/>`) + `<circle cx="175" cy="81" r="35"/><circle cx="175" cy="81" r="13" stroke="${GREEN}"/>` + repeat(6, (i) => `<path transform="translate(175 81) rotate(${i * 60})" d="M0 13v15"/>`));
-art('pins', repeat(3, (i) => `<g transform="translate(${i * 98 + 62} 74)"><path d="M0 12v54M-48 66H48" stroke="#46534a"/>${repeat(3, (j) => `<path transform="translate(0 ${-j * 11})" d="M-40 0L0 -22 40 0 0 22Z" fill="#121915" stroke="${j === 1 ? GREEN : '#85948c'}"/>`)}<circle cy="-22" r="5" fill="${GREEN}"/><circle cy="66" r="4" fill="${GREEN}"/></g>`));
+// Each drawing is a few moving parts (classes below are animated in the
+// page's CSS) over a soft floor shadow.
+const art = (id, body) => { if (el(id)) el(id).innerHTML = '<g fill="none" stroke="#85948c" stroke-width="1.2" stroke-linejoin="round">' + body + '</g>'; };
+const floor = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="7" fill="#000" stroke="none" opacity=".5" style="filter:blur(6px)"/>`;
+art('ledger', repeat(3, (i) => `${floor(66 + 158 * i, 156, 44)}<g class="doc" style="--d:${i}" transform="translate(${18 + 158 * i} 48)"><g class="doc-in"><g transform="skewY(-12)" stroke="#76807c" fill="#101411">${repeat(4, (j) => `<rect x="${j * 4}" y="${-j * 4}" width="85" height="104" rx="6" fill="${j === 3 ? '#151b18' : '#101411'}"/>`)}<path d="M27 45h52M27 56h40M27 67h48" stroke="#75867c" transform="translate(12 -12)"/><circle cx="48" cy="2" r="9" stroke="${GREEN}"/><path class="doc-tick" pathLength="1" d="M44 2l3 3 6-7" fill="none" stroke="${GREEN}" stroke-width="1.6"/></g></g></g>${i < 2 ? `<path class="doc-link" d="M${119 + i * 158} 79h54" stroke="${GREEN}" stroke-dasharray="3 5"/>` : ''}`));
+art('meter', floor(160, 150, 70) + `<g transform="translate(160 116)">${repeat(45, (i) => `<path class="tick" style="--t:${i}" transform="rotate(${i * 4.6 - 101})" d="M0 -97v${i % 4 ? 9 : 16}" stroke="${i < 32 ? GREEN : '#3d4741'}"/>`)}<path d="M-70 14A72 72 0 1 1 70 14" fill="#0f1412"/><path d="M-70 14A72 72 0 1 1 70 14" stroke="#fff" stroke-opacity=".12" transform="translate(0 2)"/><g class="needle"><path d="M-3 -2l54-43-47 48Z" fill="${GREEN}" stroke="${GREEN}"/></g><circle r="9" fill="#16211a"/><circle r="3" fill="${GREEN}" stroke="none"/></g>`);
+art('vault', floor(160, 160, 62) + repeat(4, (i) => `<g class="leaf" style="--l:${3 - i}"><rect x="${91 + i * 9}" y="${42 - i * 6}" width="113" height="113" rx="12" fill="${i === 3 ? '#131917' : '#101513'}" stroke="${i === 1 ? GREEN : '#85948c'}"/></g>`) + `<g class="leaf" style="--l:0"><path d="M130 30H219" stroke="#fff" stroke-opacity=".35"/><circle cx="175" cy="81" r="35" fill="#0d1210"/><g transform="translate(175 81)"><g class="dial"><circle r="13" stroke="${GREEN}"/>${repeat(6, (i) => `<path transform="rotate(${i * 60})" d="M0 13v15"/>`)}<circle cy="-24" r="2.4" fill="${GREEN}" stroke="none"/></g></g></g>`);
+art('pins', repeat(3, (i) => `${floor(i * 98 + 62, 142, 34)}<g transform="translate(${i * 98 + 62} 74)"><path d="M0 12v54M-48 66H48" stroke="#46534a"/><circle class="pulse" style="--p:${i}" cy="66" r="4" fill="${GREEN}" stroke="none"/>${repeat(3, (j) => `<g class="tile" style="--j:${j};--p:${i}"><path transform="translate(0 ${-j * 11})" d="M-40 0L0 -22 40 0 0 22Z" fill="${j === 2 ? '#161e1a' : '#121915'}" stroke="${j === 1 ? GREEN : '#85948c'}"/></g>`)}<g class="tile" style="--j:2;--p:${i}"><circle cy="-22" r="5" fill="${GREEN}" stroke="none"/></g></g>`));
