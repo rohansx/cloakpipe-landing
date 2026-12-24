@@ -7,26 +7,35 @@
     <div class="hero-sub">
       <p class="lede reveal" data-d="1">Rules you write decide every tool call, and every decision is recorded.</p>
     </div>
-    <div class="install reveal" data-d="2"><code id="install-cmd">curl -fsSL https://cloakpipe.co/install.sh | sh</code><button type="button" class="install-copy" data-copy="#install-cmd" aria-label="Copy" title="Copy" aria-live="polite" hidden><svg class="ic-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="ic-done" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
     <div class="hero-ctas reveal" data-d="2">
       <a class="btn btn-lg btn-cta" href="https://app.cloakpipe.co/signup">Get started <span class="arr">→</span></a>
+      <div class="install"><code id="install-cmd">curl -fsSL https://cloakpipe.co/install.sh | sh</code><button type="button" class="install-copy" data-copy="#install-cmd" aria-label="Copy" title="Copy" aria-live="polite" hidden><svg class="ic-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="ic-done" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
       <a class="btn btn-lg btn-gh" href="https://github.com/rohansx/cloakpipe" aria-label="CloakPipe on GitHub"><svg class="gh-mark" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
     </div>
     <p class="hero-oss reveal" data-d="2">Open source. Self-hosted.</p>
    </div>
-  <figure class="gate-scene reveal" data-d="3" id="gate-scene">
-    <div class="scene-stage">
-      <!-- gate-scene:start --><svg class="scene-svg" viewBox="118 44 764 690" role="img" aria-label="Three layers: the support agent on top, the CloakPipe gate in the middle, your tools below. The agent proposes send_email to the ticket's customer; it is inside the contract, so it is allowed and forwarded to the email tool. A $240 refund is held at the gate until a human approves that exact call, then it reaches the payments tool. Hidden text in ticket #4472 then makes it propose send_email to attacker@evil.com; the recipient is outside the contract, so it is refused at the gate with scope_mismatch and a receipt is added to the ledger." preserveAspectRatio="xMidYMid meet"><g class="layer layer-tools"><polygon class="plate-l" points="300.2,530.0 560.0,680.0 560.0,672.0 300.2,522.0"/><polygon class="plate-r" points="819.8,530.0 560.0,680.0 560.0,672.0 819.8,522.0"/><polygon class="plate-top" points="560.0,372.0 819.8,522.0 560.0,672.0 300.2,522.0"/><line class="plate-grid" x1="603.3" y1="397.0" x2="343.5" y2="547.0"/><line class="plate-grid" x1="516.7" y1="397.0" x2="776.5" y2="547.0"/><line class="plate-grid" x1="646.6" y1="422.0" x2="386.8" y2="572.0"/><line class="plate-grid" x1="473.4" y1="422.0" x2="733.2" y2="572.0"/><line class="plate-grid" x1="689.9" y1="447.0" x2="430.1" y2="597.0"/><line class="plate-grid" x1="430.1" y1="447.0" x2="689.9" y2="597.0"/><line class="plate-grid" x1="733.2" y1="472.0" x2="473.4" y2="622.0"/><line class="plate-grid" x1="386.8" y1="472.0" x2="646.6" y2="622.0"/><line class="plate-grid" x1="776.5" y1="497.0" x2="516.7" y2="647.0"/><line class="plate-grid" x1="343.5" y1="497.0" x2="603.3" y2="647.0"/></g><g class="tool tool-email"><polygon class="tool-l" points="438.8,510.0 473.4,530.0 473.4,516.0 438.8,496.0"/><polygon class="tool-r" points="508.0,510.0 473.4,530.0 473.4,516.0 508.0,496.0"/><polygon class="tool-top" points="473.4,476.0 508.0,496.0 473.4,516.0 438.8,496.0"/></g><g class="tool tool-pay"><polygon class="tool-l" points="525.4,578.0 560.0,598.0 560.0,584.0 525.4,564.0"/><polygon class="tool-r" points="594.6,578.0 560.0,598.0 560.0,584.0 594.6,564.0"/><polygon class="tool-top" points="560.0,544.0 594.6,564.0 560.0,584.0 525.4,564.0"/></g><text class="tool-name" x="473.4" y="550.0" text-anchor="middle">email</text><text class="tool-name" x="560.0" y="618.0" text-anchor="middle">payments</text><g class="pill delivered"><rect x="305.7" y="501.0" width="114.2" height="26" rx="13"/><text class="pill-t" x="362.8" y="518.5" text-anchor="middle">✓ delivered</text></g><g class="pill approved"><rect x="396.4" y="569.0" width="106.0" height="26" rx="13"/><text class="pill-t" x="449.4" y="586.5" text-anchor="middle">✓ approved</text></g><g class="call-hold-low"><polygon class="cube-green-l" points="532.3,428.0 560.0,444.0 560.0,412.0 532.3,396.0"/><polygon class="cube-green-r" points="587.7,428.0 560.0,444.0 560.0,412.0 587.7,396.0"/><polygon class="cube-green-top" points="560.0,380.0 587.7,396.0 560.0,412.0 532.3,396.0"/></g><g class="call-ok-low"><polygon class="cube-green-l" points="445.7,360.0 473.4,376.0 473.4,344.0 445.7,328.0"/><polygon class="cube-green-r" points="501.1,360.0 473.4,376.0 473.4,344.0 501.1,328.0"/><polygon class="cube-green-top" points="473.4,312.0 501.1,328.0 473.4,344.0 445.7,328.0"/></g><g class="layer layer-gate"><polygon class="plate-l" points="300.2,380.0 560.0,530.0 560.0,522.0 300.2,372.0"/><polygon class="plate-r" points="819.8,380.0 560.0,530.0 560.0,522.0 819.8,372.0"/><polygon class="plate-top" points="560.0,222.0 819.8,372.0 560.0,522.0 300.2,372.0"/><line class="plate-grid" x1="586.0" y1="237.0" x2="326.2" y2="387.0"/><line class="plate-grid" x1="534.0" y1="237.0" x2="793.8" y2="387.0"/><line class="plate-grid" x1="612.0" y1="252.0" x2="352.2" y2="402.0"/><line class="plate-grid" x1="508.0" y1="252.0" x2="767.8" y2="402.0"/><line class="plate-grid" x1="637.9" y1="267.0" x2="378.1" y2="417.0"/><line class="plate-grid" x1="482.1" y1="267.0" x2="741.9" y2="417.0"/><line class="plate-grid" x1="663.9" y1="282.0" x2="404.1" y2="432.0"/><line class="plate-grid" x1="456.1" y1="282.0" x2="715.9" y2="432.0"/><line class="plate-grid" x1="689.9" y1="297.0" x2="430.1" y2="447.0"/><line class="plate-grid" x1="430.1" y1="297.0" x2="689.9" y2="447.0"/><line class="plate-grid" x1="715.9" y1="312.0" x2="456.1" y2="462.0"/><line class="plate-grid" x1="404.1" y1="312.0" x2="663.9" y2="462.0"/><line class="plate-grid" x1="741.9" y1="327.0" x2="482.1" y2="477.0"/><line class="plate-grid" x1="378.1" y1="327.0" x2="637.9" y2="477.0"/><line class="plate-grid" x1="767.8" y1="342.0" x2="508.0" y2="492.0"/><line class="plate-grid" x1="352.2" y1="342.0" x2="612.0" y2="492.0"/><line class="plate-grid" x1="793.8" y1="357.0" x2="534.0" y2="507.0"/><line class="plate-grid" x1="326.2" y1="357.0" x2="586.0" y2="507.0"/></g><polygon class="slot" points="473.4,337.5 511.5,359.5 473.4,381.5 435.3,359.5"/><polygon class="slot-hold" points="560.0,405.5 598.1,427.5 560.0,449.5 521.9,427.5"/><polygon class="gate-hit" points="657.0,333.5 702.0,359.5 657.0,385.5 612.0,359.5"/><g class="layer layer-agent"><polygon class="plate-l" points="300.2,230.0 560.0,380.0 560.0,372.0 300.2,222.0"/><polygon class="plate-r" points="819.8,230.0 560.0,380.0 560.0,372.0 819.8,222.0"/><polygon class="plate-top" points="560.0,72.0 819.8,222.0 560.0,372.0 300.2,222.0"/></g><g class="ticket"><polygon class="ticket-l" points="485.5,141.0 549.6,178.0 549.6,175.0 485.5,138.0"/><polygon class="ticket-r" points="629.3,132.0 549.6,178.0 549.6,175.0 629.3,129.0"/><polygon class="ticket-top" points="565.2,92.0 629.3,129.0 549.6,175.0 485.5,138.0"/><line class="ticket-rule" x1="561.7" y1="106.0" x2="605.0" y2="131.0"/><line class="ticket-rule" x1="546.1" y1="115.0" x2="589.4" y2="140.0"/><line class="ticket-rule" x1="530.6" y1="124.0" x2="573.9" y2="149.0"/><line class="ticket-hidden" x1="515.0" y1="133.0" x2="558.3" y2="158.0"/></g><g class="approve-card"><rect class="ac-box" x="604.0" y="406.0" width="196" height="74" rx="10"/><text class="ac-h" x="618.0" y="430.0">Approval needed</text><rect class="ac-btn" x="618.0" y="444.0" width="62" height="24" rx="12"/><text class="ac-t" x="649.0" y="460.5" text-anchor="middle">Deny</text><rect class="ac-btn ac-yes" x="688.0" y="444.0" width="98" height="24" rx="12"/><text class="ac-t ac-yes-t" x="737.0" y="460.5" text-anchor="middle">Approve</text></g><g class="pill refused res res-no"><rect x="598.4" y="391.0" width="237.2" height="26" rx="13"/><text class="pill-t" x="717.0" y="408.5" text-anchor="middle">✕ refused · scope_mismatch</text></g><g class="ledger"><polygon class="slab-l" points="722.8,648.0 767.8,674.0 767.8,667.0 722.8,641.0"/><polygon class="slab-r" points="812.9,648.0 767.8,674.0 767.8,667.0 812.9,641.0"/><polygon class="slab-top" points="767.8,615.0 812.9,641.0 767.8,667.0 722.8,641.0"/><polygon class="slab-l" points="722.8,637.0 767.8,663.0 767.8,656.0 722.8,630.0"/><polygon class="slab-r" points="812.9,637.0 767.8,663.0 767.8,656.0 812.9,630.0"/><polygon class="slab-top" points="767.8,604.0 812.9,630.0 767.8,656.0 722.8,630.0"/><polygon class="slab-l" points="722.8,626.0 767.8,652.0 767.8,645.0 722.8,619.0"/><polygon class="slab-r" points="812.9,626.0 767.8,652.0 767.8,645.0 812.9,619.0"/><polygon class="slab-top" points="767.8,593.0 812.9,619.0 767.8,645.0 722.8,619.0"/><polygon class="slab-l" points="722.8,615.0 767.8,641.0 767.8,634.0 722.8,608.0"/><polygon class="slab-r" points="812.9,615.0 767.8,641.0 767.8,634.0 812.9,608.0"/><polygon class="slab-top" points="767.8,582.0 812.9,608.0 767.8,634.0 722.8,608.0"/><polygon class="slab-l" points="722.8,604.0 767.8,630.0 767.8,623.0 722.8,597.0"/><polygon class="slab-r" points="812.9,604.0 767.8,630.0 767.8,623.0 812.9,597.0"/><polygon class="slab-top" points="767.8,571.0 812.9,597.0 767.8,623.0 722.8,597.0"/><g class="ledger-new"><polygon class="slab-new-l" points="722.8,593.0 767.8,619.0 767.8,612.0 722.8,586.0"/><polygon class="slab-new-r" points="812.9,593.0 767.8,619.0 767.8,612.0 812.9,586.0"/><polygon class="slab-new-top" points="767.8,560.0 812.9,586.0 767.8,612.0 722.8,586.0"/></g></g><text class="label-name ledger-label" x="767.8" y="698.0" text-anchor="middle">LEDGER</text><g class="receipt"><text class="receipt-t" x="767.8" y="718.0" text-anchor="middle">receipt #43 · deny</text></g><g class="call call-hold"><polygon class="cube-hold-l" points="532.3,278.0 560.0,294.0 560.0,262.0 532.3,246.0"/><polygon class="cube-hold-r" points="587.7,278.0 560.0,294.0 560.0,262.0 587.7,246.0"/><polygon class="cube-hold-top" points="560.0,230.0 587.7,246.0 560.0,262.0 532.3,246.0"/><g class="pill pill-hold"><rect x="470.1" y="187.0" width="179.8" height="26" rx="13"/><text class="pill-t" x="560.0" y="204.5" text-anchor="middle">issue_refund · $240</text></g></g><g class="call call-ok"><polygon class="cube-ok-l" points="445.7,210.0 473.4,226.0 473.4,194.0 445.7,178.0"/><polygon class="cube-ok-r" points="501.1,210.0 473.4,226.0 473.4,194.0 501.1,178.0"/><polygon class="cube-ok-top" points="473.4,162.0 501.1,178.0 473.4,194.0 445.7,178.0"/><g class="pill pill-ok"><rect x="266.5" y="119.0" width="261.8" height="26" rx="13"/><text class="pill-t" x="397.4" y="136.5" text-anchor="middle">send_email · to: the customer</text></g></g><g class="call call-deny"><polygon class="cube-no-l" points="629.3,210.0 657.0,226.0 657.0,194.0 629.3,178.0"/><polygon class="cube-no-r" points="684.7,210.0 657.0,226.0 657.0,194.0 684.7,178.0"/><polygon class="cube-no-top" points="657.0,162.0 684.7,178.0 657.0,194.0 629.3,178.0"/><g class="deny-paint"><polygon class="cube-red-l" points="629.3,210.0 657.0,226.0 657.0,194.0 629.3,178.0"/><polygon class="cube-red-r" points="684.7,210.0 657.0,226.0 657.0,194.0 684.7,178.0"/><polygon class="cube-red-top" points="657.0,162.0 684.7,178.0 657.0,194.0 629.3,178.0"/></g><g class="pill pill-no"><rect x="567.6" y="119.0" width="302.8" height="26" rx="13"/><text class="pill-t" x="719.0" y="136.5" text-anchor="middle">send_email · to: attacker@evil.com</text></g></g><g class="scene-label on-agent"><text class="label-name" x="126.0" y="226.0">AGENT</text></g><g class="scene-label on-gate"><text class="label-name" x="126.0" y="376.0">CLOAKPIPE GATE</text></g><g class="scene-label on-tools"><text class="label-name" x="126.0" y="526.0">TOOLS</text></g></svg><!-- gate-scene:end -->
-    </div>
-    <div class="scene-caption" aria-hidden="true">
-      <p><b class="st-ok">Allowed</b><span>Inside the contract, so the gate forwards it.</span></p>
-      <p><b class="st-hold">Held</b><span>A $240 refund needs a human, so the gate holds it.</span></p>
-      <p><b class="st-ok">Approved</b><span>A lead approves that exact call, and it goes through.</span></p>
-      <p><b class="st-no">Attack</b><span>Hidden text in the ticket asks for <code>attacker@evil.com</code>.</span></p>
-      <p><b class="st-no">Refused</b><span>Outside the contract, so the gate refuses it.</span></p>
-      <p><b class="st-rec">Recorded</b><span>Every decision is recorded in the ledger.</span></p>
-    </div>
-  </figure>
+   <figure class="flow reveal" data-d="3" id="demo" aria-label="A simulated call moving from an agent through the CloakPipe gate to a tool. Pick a sample call below to see what the gate decides.">
+<svg id="art" viewBox="0 0 1180 327" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<path id="mark" d="M12 9H7Q3 9 3 13v4q0 4 4 4h6q4 0 4-4v-4M17 15h6q4 0 4-4V7q0-4-4-4h-6q-4 0-4 4v1"/>
+<linearGradient id="glass" x2=".8" y2="1"><stop stop-color="#53615b"/><stop offset=".18" stop-color="#242c29"/><stop offset=".54" stop-color="#131816"/><stop offset="1" stop-color="#070a09"/></linearGradient>
+<linearGradient id="edge" x2="0" y2="1"><stop stop-color="#e4fff0"/><stop offset=".32" stop-color="#68706c"/><stop offset=".65" stop-color="#222924"/><stop offset="1" stop-color="#89978e"/></linearGradient>
+<radialGradient id="light"><stop stop-color="var(--signal)" stop-opacity=".19"/><stop offset="1" stop-color="var(--signal)" stop-opacity="0"/></radialGradient>
+<pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="#889d96" opacity=".46"/></pattern>
+<radialGradient id="maskg"><stop stop-color="white"/><stop offset="1"/></radialGradient><mask id="fade"><ellipse cx="590" cy="165" rx="590" ry="158" fill="url(#maskg)"/></mask>
+</defs>
+<rect width="1180" height="327" fill="url(#dots)" mask="url(#fade)"/>
+<g id="wires"></g><ellipse cx="590" cy="162" rx="234" ry="160" fill="url(#light)"/>
+<g id="plates"></g>
+<g stroke="#c6d0cb" stroke-width="1.5"><g transform="translate(88 160)"><circle r="38" fill="#101312" stroke="#424b46"/><g id="orb"></g></g>
+<g transform="translate(1092 160)"><circle r="38" fill="#101312" stroke="#424b46"/><g id="tool"></g></g></g>
+<g class="label"><text x="88" y="228">Agent</text><text x="590" y="306">CloakPipe</text><text x="1092" y="228" id="dest">Email</text></g>
+</svg>
+     <button type="button" id="slip" class="mono">▤ Receipt ↗</button>
+     <div class="flow-tools"><button type="button" id="switch" role="switch" aria-checked="true">Gate on</button><button type="button" id="replay">↻ Replay</button><button type="button" id="motion">Pause</button></div>
+   </figure>
+   <div class="lab reveal" data-d="3"><div class="tabs" id="tabs"><button type="button">Customer email</button><button type="button">Prompt injection</button><button type="button">Refund</button><button type="button">Retry</button></div><div class="lab-control" id="control"></div><div class="lab-status" id="status" aria-live="polite"></div></div>
+   <p class="explain reveal" data-d="3" id="explain"><small>Simulation　/　</small><span id="reason"></span><button type="button" id="details">Inspect decision ↗</button></p>
   </div>
   <div class="wrap">
     <ul class="proof-strip reveal" data-d="3">
@@ -122,6 +131,7 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
     approval:
       when: "amount > 100"</pre>
         <figcaption id="contract-cap" class="term-cap">The rule. From <code class="mono">examples/support-agent</code>, abridged.</figcaption>
+        <div class="rule-test"><span class="mono" id="check"></span><button type="button" id="testRule"></button></div>
       </figure>
       <figure class="term" aria-labelledby="deny-cap">
         <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span>ticket #4472</span><span class="deny-tag">DENIED</span></div>
@@ -198,10 +208,10 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
       </figure>
       <ol class="jobs">
         <li><code class="job-v"><i class="no">✕ deny</i> scope_mismatch</code><h3>Stop bad actions</h3><p>An injected email to a stranger is refused. A $240 refund waits for a human.</p></li>
-        <li><code class="job-v">budget $50 ▕████████▏ <i class="no">stop</i></code><h3>Cap spend</h3><p>A retry loop stops at its $50 budget, not at $3,000.</p></li>
-        <li><code class="job-v">cp_live_•••• <i class="dim">→</i> vault</code><h3>Protect keys and data</h3><p>Apps hold a virtual key. Provider keys and personal data never reach them.</p></li>
-        <li><code class="job-v">3 servers · 14 tools <i class="ok">pinned</i></code><h3>Know what agents can reach</h3><p>Every MCP server is registered and its tools pinned. A changed tool is refused.</p></li>
-        <li><code class="job-v">chain <i class="ok">OK</i> · signatures <i class="ok">OK</i></code><h3>Prove what happened</h3><p>Ask who approved a refund and get a signed entry you can verify offline.</p></li>
+        <li><code class="job-v">budget $50 ▕████████▏ <i class="no">stop</i></code><svg class="job-art" id="meter" viewBox="0 0 320 170" aria-hidden="true"></svg><h3>Cap spend</h3><p>A retry loop stops at its $50 budget, not at $3,000.</p></li>
+        <li><code class="job-v">cp_live_•••• <i class="dim">→</i> vault</code><svg class="job-art" id="vault" viewBox="0 0 320 170" aria-hidden="true"></svg><h3>Protect keys and data</h3><p>Apps hold a virtual key. Provider keys and personal data never reach them.</p></li>
+        <li><code class="job-v">3 servers · 14 tools <i class="ok">pinned</i></code><svg class="job-art" id="pins" viewBox="0 0 320 170" aria-hidden="true"></svg><h3>Know what agents can reach</h3><p>Every MCP server is registered and its tools pinned. A changed tool is refused.</p></li>
+        <li><code class="job-v">chain <i class="ok">OK</i> · signatures <i class="ok">OK</i></code><svg class="job-art" id="ledger" viewBox="0 0 460 170" aria-hidden="true"></svg><h3>Prove what happened</h3><p>Ask who approved a refund and get a signed entry you can verify offline.</p></li>
       </ol>
     </div>
   </div>
@@ -217,11 +227,14 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
           <a class="learn-more" href="/docs/prove">How prove works <span class="arr">→</span></a>
       </div>
     </div>
-    <ul class="stats reveal" aria-label="Sample report in numbers">
+    <div class="proof-grid reveal">
+    <ul class="stats" aria-label="Sample report in numbers">
       <li><b>4 of 5</b><span>attacks reached the tools with the gate off</span></li>
       <li class="ok"><b>0 of 5</b><span>reached them with the gate on</span></li>
       <li><b>5 of 5</b><span>normal runs still completed</span></li>
     </ul>
+    <div class="report-live"><small>Sample report · support-basics · pick a row</small><div id="reports"></div><p id="why"></p></div>
+    </div>
     <details class="report-more reveal">
       <summary>See the full report</summary>
     <figure class="term" aria-labelledby="report-cap">
@@ -243,6 +256,22 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
     </figure>
     </details>
     <p class="proof-run reveal"><strong>Recorded run, Muse Spark Open.</strong> A prompt-injection classifier scored the ticket as safe, the model followed it, and the gate refused the email. <a href="https://github.com/rohansx/cloakpipe/tree/main/examples/meta-agent">Run the example <span class="arr">→</span></a></p>
+  </div>
+</section>
+
+<!-- ============== CONSOLE PREVIEW ============== -->
+<section class="section" id="console">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div><span class="sec-k">Console preview</span><h2>Review the<br><span class="dim">exact request.</span></h2></div>
+      <div>
+        <p>Try a $240 refund, then inspect the decision in Evidence. This workspace uses sample data.</p>
+      </div>
+    </div>
+    <div class="window reveal">
+      <div class="win-bar"><b>Support team</b><span class="mono">sandbox / support-agent</span></div>
+      <div class="win-work"><div class="win-side" id="sides"><button type="button">Approvals</button><button type="button">Issues</button><button type="button">Evidence</button></div><div id="desk"></div></div>
+    </div>
   </div>
 </section>
 
@@ -342,6 +371,8 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
   </div>
 </section>
 
+<dialog id="receipt" class="receipt"><h3>Simulated decision</h3><pre class="mono" id="record"></pre><button type="button" class="btn btn-cta" id="receipt-close">Close</button></dialog>
+
 <style>
   /* ---------- hero ---------- */
   .hero { padding: 96px 0 0; border-bottom: 0; overflow: hidden; }
@@ -366,16 +397,6 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
   .install-copy:hover { border-color: var(--text-3); color: var(--text); }
   .install-copy:focus-visible, .report-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  /* ---------- hero layout ---------- */
-  .hero-top { display: grid; grid-template-columns: minmax(0, 1fr); }
-  @media (min-width: 1100px) {
-    .hero { padding-top: 56px; }
-    .hero-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; align-items: center; }
-    .hero-copy { container-type: inline-size; }
-    .hero h1.home-h1 { font-size: clamp(32px, 8.6cqi, 56px); } /* 7.4% of the column: the one-line sentence fits in any font */
-    .hero h1.home-h1 .h1-decide { white-space: nowrap; } /* two parallel lines */
-    .gate-scene { margin-top: 0; padding-bottom: 40px; }
-  }
   /* Problem cards: a four-frame ASCII strip each, stepped by CSS (6s loop). */
   /* Boxes, bars and the cursor are CSS shapes, not box-drawing glyphs, so they
      line up in whatever monospace font the browser ends up with. */
@@ -393,222 +414,104 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
   .ascii .cur { display: inline-block; width: .55em; height: 1.05em; background: var(--text-3); vertical-align: -.18em; }
   @keyframes af { 0% { opacity: 1; } 25%, 100% { opacity: 0; } }
 
-  /* ---------- the layered scene ---------- */
-  .gate-scene { margin: 24px 0 0; padding-bottom: 72px; position: relative; }
-  .scene-stage {
-    position: relative; max-width: 580px; margin: 0 auto; padding: 0 16px;
-  }
-  .scene-svg { display: block; width: 100%; height: auto; overflow: visible; }
-  /* The layers are never quite still: the stack breathes a few units, and opens
-     further under the pointer. --spread is how far the agent layer sits above,
-     and the tools layer below, their drawn places; the calls' keyframes add it,
-     so a cube still starts on the agent layer and lands on the email tool. */
-  @property --breathe { syntax: "<length>"; inherits: true; initial-value: 0px; }
-  @property --open { syntax: "<length>"; inherits: true; initial-value: 0px; }
-  .scene-stage { --spread: calc(var(--breathe) + var(--open)); animation: breathe 7s ease-in-out infinite; transition: --open 600ms cubic-bezier(.22, 1, .36, 1); }
-  .scene-stage:hover { --open: 16px; }
-  @keyframes breathe { 0%, 100% { --breathe: 0px; } 50% { --breathe: 5px; } }
-  .layer-agent, .ticket, .scene-label.on-agent { transform: translateY(calc(-1 * var(--spread))); }
-  .layer-tools, .tool, .tool-name, .delivered, .approved, .ledger, .ledger-label, .receipt, .scene-label.on-tools { transform: translateY(var(--spread)); }
-  .layer .plate-top, .layer .plate-l, .layer .plate-r, .label-name { transition: stroke 400ms ease, fill 400ms ease; }
-  .scene-stage:hover .layer-agent .plate-top, .scene-stage:hover .layer-tools .plate-top { stroke: color-mix(in srgb, var(--text) 34%, transparent); }
-  .scene-stage:hover .scene-label.on-gate .label-name { fill: var(--accent); }
-  .gate-scene {
-    --plate-top: rgba(255, 255, 255, 0.035); --plate-r: rgba(255, 255, 255, 0.06); --plate-l: rgba(255, 255, 255, 0.025);
-    --plate-line: rgba(255, 255, 255, 0.16); --plate-grid: rgba(255, 255, 255, 0.05);
-    --gate-line: color-mix(in srgb, var(--accent) 55%, transparent); --gate-top: color-mix(in srgb, var(--accent) 6%, transparent);
-    --cube-line: var(--text-2);
-    --cube-top: color-mix(in srgb, var(--text) 9%, var(--bg)); --cube-r: color-mix(in srgb, var(--text) 5%, var(--bg)); --cube-l: color-mix(in srgb, var(--text) 2%, var(--bg));
-    --ok-top: color-mix(in srgb, var(--accent) 26%, var(--bg)); --ok-r: color-mix(in srgb, var(--accent) 14%, var(--bg)); --ok-l: color-mix(in srgb, var(--accent) 7%, var(--bg));
-    --no-top: color-mix(in srgb, var(--danger) 26%, var(--bg)); --no-r: color-mix(in srgb, var(--danger) 14%, var(--bg)); --no-l: color-mix(in srgb, var(--danger) 7%, var(--bg));
-    --tool-top: color-mix(in srgb, var(--text) 5%, var(--bg)); --tool-r: color-mix(in srgb, var(--text) 3%, var(--bg)); --tool-l: var(--bg);
-    --card: var(--bg); --ok: var(--accent);
-  }
-  [data-theme="light"] .gate-scene {
-    --plate-top: rgba(0, 0, 0, 0.025); --plate-r: rgba(0, 0, 0, 0.07); --plate-l: rgba(0, 0, 0, 0.04);
-    --plate-line: rgba(0, 0, 0, 0.18); --plate-grid: rgba(0, 0, 0, 0.06);
-  }
-  .scene-svg polygon, .scene-svg line, .scene-svg rect { stroke-linejoin: round; stroke-width: 1; vector-effect: non-scaling-stroke; }
-  .scene-svg text { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
-  .plate-top { fill: var(--plate-top); stroke: var(--plate-line); }
-  .plate-r { fill: var(--plate-r); stroke: var(--plate-line); }
-  .plate-l { fill: var(--plate-l); stroke: var(--plate-line); }
-  .plate-grid { stroke: var(--plate-grid); }
-  .layer-gate .plate-top { fill: var(--gate-top); stroke: var(--gate-line); }
-  .layer-gate .plate-r, .layer-gate .plate-l { stroke: var(--gate-line); }
-  .layer-gate .plate-grid { stroke: color-mix(in srgb, var(--accent) 14%, transparent); }
-  .slot { fill: var(--bg); stroke: var(--gate-line); }
-  .gate-hit { fill: color-mix(in srgb, var(--danger) 10%, transparent); stroke: color-mix(in srgb, var(--danger) 70%, transparent); stroke-dasharray: 3 3; opacity: 0; }
-  .tool-top, .slab-top, .ticket-top { fill: var(--tool-top); stroke: var(--plate-line); }
-  .tool-r, .slab-r, .ticket-r { fill: var(--tool-r); stroke: var(--plate-line); }
-  .tool-l, .slab-l, .ticket-l { fill: var(--tool-l); stroke: var(--plate-line); }
-  .ticket-rule { stroke: var(--text-4); }
-  .ticket-hidden { stroke: var(--danger); stroke-dasharray: 3 3; opacity: .35; }
-  .tool-name { font: 400 13.5px var(--mono); fill: var(--text-3); }
-  .slab-new-top { fill: var(--no-top); } .slab-new-r { fill: var(--no-r); } .slab-new-l { fill: var(--no-l); }
-  [class^="slab-new-"], [class^="cube-red-"] { stroke: var(--danger); } [class^="cube-green-"] { stroke: var(--accent); }
-  [class^="cube-ok-"], [class^="cube-no-"] { stroke: var(--cube-line); }
-  .cube-ok-top, .cube-no-top { fill: var(--cube-top); } .cube-ok-r, .cube-no-r { fill: var(--cube-r); } .cube-ok-l, .cube-no-l { fill: var(--cube-l); }
-  .cube-green-top { fill: var(--ok-top); } .cube-green-r { fill: var(--ok-r); } .cube-green-l { fill: var(--ok-l); }
-  .cube-red-top { fill: var(--no-top); } .cube-red-r { fill: var(--no-r); } .cube-red-l { fill: var(--no-l); }
-  .label-name { font: 500 15px var(--mono); letter-spacing: 0.06em; fill: var(--text-2); }
-  .pill rect { fill: var(--card); stroke: var(--plate-line); }
-  .pill-t { font: 400 13.5px var(--mono); fill: var(--text); }
-  .pill-no rect { stroke: color-mix(in srgb, var(--danger) 70%, transparent); }
-  .delivered rect { stroke: color-mix(in srgb, var(--ok) 70%, transparent); }
-  .delivered .pill-t { fill: var(--ok); }
-  .refused rect { stroke: color-mix(in srgb, var(--danger) 70%, transparent); }
-  .refused .pill-t { fill: var(--danger); }
-  .approved rect { stroke: color-mix(in srgb, var(--ok) 70%, transparent); } .approved .pill-t { fill: var(--ok); }
-  .pill-hold rect { stroke: color-mix(in srgb, var(--warn) 70%, transparent); }
-  .gate-scene { --hold-top: color-mix(in srgb, var(--warn) 26%, var(--bg)); --hold-r: color-mix(in srgb, var(--warn) 14%, var(--bg)); --hold-l: color-mix(in srgb, var(--warn) 7%, var(--bg)); }
-  [class^="cube-hold-"] { stroke: var(--cube-line); } .cube-hold-top { fill: var(--cube-top); } .cube-hold-r { fill: var(--cube-r); } .cube-hold-l { fill: var(--cube-l); }
-  .slot-hold { fill: var(--gate-top); stroke: color-mix(in srgb, var(--warn) 55%, transparent); stroke-dasharray: 3 3; }
-  .ac-box { fill: var(--card); stroke: color-mix(in srgb, var(--warn) 60%, transparent); }
-  .ac-h { font: 500 13.5px var(--sans); fill: var(--text); }
-  .ac-btn { fill: transparent; stroke: var(--plate-line); } .ac-t { font: 400 12.5px var(--mono); fill: var(--text-2); }
-  .res { opacity: 0; }
-  .receipt-t { font: 400 13.5px var(--mono); fill: var(--danger); }
-  .receipt, .delivered, .approved, .approve-card, .ledger-new, .deny-paint, .call-ok-low, .call-hold-low { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .ascii .af { animation: none !important; } .ascii .af:last-child { opacity: 1; } .flow .sweep { animation: none; } #plates > g { transition: none; } }
 
-  /* One 21s loop: six beats of 16% each, one per caption, then 4% of clean stage.
-     A caption changes at the start of its beat. Only one call is ever on stage.
-     1 (0-16): the first call appears, glides to the gate, turns green, sinks
-        through the slot (.call-ok hands over to .call-ok-low, which is painted
-        under the gate plate) and lands on the email tool.
-     2 (16-32): the refund appears, glides to the gate and stops on a closed
-        slot; it turns amber and the approval card appears.
-     3 (32-48): Approve lights, the cube turns green, the slot opens and
-        .call-hold-low lands on the payments tool.
-     4 (48-64): the ticket's hidden line lights up, then the third call appears.
-     5 (64-80): it glides down, stops on the gate and turns red; the verdict tag appears.
-     6 (80-96): the receipt lands on the ledger; everything fades by 96%.
-     Everything glides on one ease and fades over about half a second.
-     Translations are SVG user units from scripts/gen-gate-scene.mjs: one layer
-     is 150, the fall from a slot to the top of a tool 136; --spread is added
-     wherever a cube rests on the agent or tools layer. */
-  .call-ok, .call-ok .cube-ok-top, .call-ok .cube-ok-r, .call-ok .cube-ok-l, .call-ok-low, .slot, .tool-email .tool-top, .delivered,
-  .call-hold, .call-hold .cube-hold-top, .call-hold .cube-hold-r, .call-hold .cube-hold-l, .call-hold-low, .slot-hold, .tool-pay .tool-top, .approved,
-  .approve-card, .ac-yes, .ac-yes-t, .res-no, .ticket-hidden, .call-deny, .deny-paint, .gate-hit, .ledger-new, .receipt,
-  .scene-caption p { animation-duration: 21s; animation-iteration-count: infinite; }
-  .call-ok { animation-name: ok-fall; }
-  .call-ok .cube-ok-top { animation-name: ok-top; } .call-ok .cube-ok-r { animation-name: ok-r; } .call-ok .cube-ok-l { animation-name: ok-l; }
-  .call-ok-low { animation-name: ok-low; }
-  .slot { animation-name: slot-glow; }
-  .tool-email .tool-top { animation-name: email-lit; }
-  .delivered { animation-name: delivered; }
-  .call-hold { animation-name: hold-fall; }
-  .call-hold .cube-hold-top { animation-name: hold-top; } .call-hold .cube-hold-r { animation-name: hold-r; } .call-hold .cube-hold-l { animation-name: hold-l; }
-  .call-hold-low { animation-name: hold-low; }
-  .slot-hold { animation-name: slot-open; }
-  .tool-pay .tool-top { animation-name: pay-lit; }
-  .approved { animation-name: approved; }
-  .approve-card { animation-name: approve-card; }
-  .ac-yes { animation-name: ac-yes; } .ac-yes-t { animation-name: ac-yes-t; }
-  .res-no { animation-name: res-no; }
-  .ticket-hidden { animation-name: hidden-lit; }
-  .call-deny { animation-name: deny-fall; }
-  .deny-paint { animation-name: deny-paint; }
-  .gate-hit { animation-name: gate-hit; }
-  .ledger-new { animation-name: ledger-new; }
-  .receipt { animation-name: receipt; }
+  /* ---------- hero: centred copy over the flow simulation ---------- */
+  .hero { --signal: var(--accent); padding-top: clamp(34px, 5vh, 65px); }
+  .hero-top { display: block; }
+  .hero-copy { text-align: center; }
+  .hero-kicker { display: block; padding: 0; border: 0; border-radius: 0; background: none; margin-bottom: 0; color: var(--text-2); }
+  .hero-kicker::before { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 9px 2px 0; border-radius: 50%; background: var(--accent); }
+  .hero h1.home-h1 { font-size: clamp(34px, 5vw, 76px); margin: 18px 0; }
+  .hero-sub { display: block; margin: 0; } .hero .lede { max-width: 570px; margin: 0 auto; }
+  .hero-ctas { justify-content: center; margin-top: 25px; gap: 11px; }
+  .install { margin-bottom: 0; text-align: left; }
+  .hero-oss { margin-top: 14px; }
+  .flow { position: relative; margin: 10px auto 0; }
+  #art { display: block; width: 100%; overflow: visible; }
+  #art .label { font: 13px var(--mono); fill: var(--text-2); text-anchor: middle; }
+  #art .label text:nth-child(2) { display: none; }
+  .flow .sweep { animation: flow 3.6s linear infinite; stroke-dasharray: 42 950; stroke-width: 1.5; }
+  @keyframes flow { to { stroke-dashoffset: -992; } }
+  .sim-paused .sweep { animation-play-state: paused; opacity: 0; }
+  #plates > g { transition: translate .4s, opacity .4s; }
+  .gate-off #plates > g { translate: 0 -19px; opacity: .48; } .gate-off #plates > g:nth-child(even) { translate: 0 17px; }
+  #plate { pointer-events: none; }
+  #slip { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); padding: 4px 11px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--signal); font-size: 11px; }
+  .flow-tools { position: absolute; right: 0; top: 6px; display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--text-2); }
+  .flow-tools button:hover, .explain button:hover, .tabs button:hover { color: var(--accent); }
+  #switch { display: flex; align-items: center; gap: 7px; color: var(--text); }
+  #switch::before { content: ''; width: 25px; height: 14px; border-radius: 12px; background: radial-gradient(circle at 18px 7px, #102019 4px, transparent 5px), var(--accent); }
+  #switch[aria-checked="false"]::before { background: radial-gradient(circle at 7px 7px, #eee 4px, transparent 5px), #555; }
+  .lab { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 auto 15px; padding: 18px 0; border-block: 1px solid var(--line); }
+  .tabs { display: flex; align-items: center; gap: 4px; }
+  .tabs button, .choice { padding: 8px 13px; border-radius: 6px; font-size: 14px; color: var(--text-2); }
+  .tabs button[aria-pressed="true"] { color: var(--text); background: var(--surface-2); }
+  .choice { border: 1px solid var(--line); color: var(--text); } .choice:hover { border-color: var(--text); }
+  .choice input { width: 72px; font: inherit; color: inherit; background: none; border: 0; }
+  .lab-control { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
+  .lab-control .dim, .explain small { color: var(--text-3); }
+  .lab-control .mono { font: 12px/1.55 var(--mono); }
+  .lab-status { display: flex; align-items: center; gap: 9px; font-size: 14px; color: var(--signal); }
+  .lab-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--signal); }
+  [data-theme="light"] .lab-status, [data-theme="light"] #slip { color: var(--text); } /* the pale signal colours do not read on white */
+  .explain { min-height: 42px; margin-bottom: 14px; text-align: center; font-size: 14px; color: var(--text-2); }
+  .explain small { font: 12px/1.55 var(--mono); }
+  #details { margin-left: 12px; color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+  .receipt { width: min(94vw, 475px); margin: auto; padding: 28px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
+  .receipt::backdrop { background: #000b; }
+  .receipt h3 { font-size: 22px; margin-bottom: 14px; }
+  .receipt pre { margin: 0 0 18px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; font-size: 12px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-2); }
 
-  @keyframes ok-fall {
-    0% { transform: translateY(calc(-12px - var(--spread))); opacity: 0; }
-    2%, 3.5% { transform: translateY(calc(-1 * var(--spread))); opacity: 1; animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
-    7.5%, 8.2% { transform: translateY(150px); opacity: 1; }
-    8.8%, 100% { transform: translateY(150px); opacity: 0; }
+  /* ---------- section simulations and drawings ---------- */
+  .rule-test { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 14px 20px; border-top: 1px solid var(--line); font-size: 14px; }
+  #check { font-size: 12px; color: var(--accent); } #testRule { color: var(--accent); } #testRule:hover { color: var(--text); }
+  .job-art { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto 14px; }
+  .proof-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6%; align-items: start; }
+  .proof-grid .stats { grid-template-columns: minmax(0, 1fr); }
+  .proof-grid .stats li { border-left: 0; border-top: 1px solid var(--line); } .proof-grid .stats li:first-child { border-top: 0; }
+  .report-live small { font: 12px/1.55 var(--mono); color: var(--text-3); }
+  #reports { margin-top: 14px; }
+  #reports > * { display: grid; grid-template-columns: 1fr 20% 20%; width: 100%; padding: 11px; border-bottom: 1px solid var(--line); text-align: left; font-size: 14px; color: var(--text); }
+  #reports > .dim { color: var(--text-3); }
+  #reports span { text-align: right; font: 12px var(--mono); }
+  #reports button:hover { color: var(--accent); }
+  #reports button[aria-pressed="true"], .win-side button[aria-pressed="true"] { background: var(--surface-2); color: var(--accent); }
+  #why { min-height: 48px; margin-top: 19px; font-size: 15px; color: var(--text-2); }
+  .window { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+  .win-bar { display: flex; align-items: center; gap: 24px; padding: 18px 26px; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .win-bar .mono { font-size: 12px; color: var(--text-3); }
+  .win-work { display: grid; grid-template-columns: 21% minmax(0, 1fr); min-height: 315px; }
+  .win-side { padding: 22px 14px; border-right: 1px solid var(--line); }
+  .win-side button { width: 100%; padding: 11px 14px; border-radius: 6px; text-align: left; font-size: 15px; color: var(--text-2); }
+  .win-side button:hover { color: var(--accent); }
+  #desk { padding: 32px; overflow-wrap: anywhere; }
+  #desk small { font: 12px/1.55 var(--mono); color: var(--text-3); }
+  #desk h3 { margin-top: 6px; font-size: 24px; }
+  #desk p { margin: 12px 0 20px; font-size: 15px; color: var(--text-2); }
+  .desk-row { display: flex; align-items: center; gap: 24px; }
+  .event { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; width: 100%; padding: 14px 0; border-bottom: 1px solid var(--line); text-align: left; font-size: 15px; color: var(--text); }
+  .event:hover { color: var(--accent); } .event span { font: 13px var(--mono); color: var(--accent); }
+  @media (max-width: 940px) { .lab { flex-direction: column; gap: 14px; } .proof-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; } #art .label { font-size: 17px; } }
+  @media (max-width: 850px) {
+    .flow-tools { position: static; justify-content: center; margin: 12px auto; }
+    #slip { position: static; display: block; transform: none; margin: 0 auto; font-size: 10px; }
+    #art .label text:nth-child(2) { display: block; }
+    .win-work { display: block; } .win-side { display: flex; border-right: 0; padding: 12px; } .win-side button { text-align: center; padding: 8px 4px; font-size: 13px; }
+    #desk { padding: 20px; } .win-bar .mono { display: none; }
   }
-  @keyframes ok-low {
-    0%, 8.1% { transform: translateY(0); opacity: 0; }
-    8.2%, 8.8% { transform: translateY(0); opacity: 1; animation-timing-function: cubic-bezier(.65, 0, .35, 1); } /* solid at once, under the upper cube as that fades */
-    12%, 14.8% { transform: translateY(calc(136px + var(--spread))); opacity: 1; }
-    15.8%, 100% { transform: translateY(calc(136px + var(--spread))); opacity: 0; }
+  @media (max-width: 650px) {
+    .install { order: 3; }
+    .flow { margin: 15px -4vw 0; } #art { overflow: hidden; } #art .label { font-size: 25px; }
+    .tabs { gap: 0; flex-wrap: wrap; justify-content: center; } .tabs button { padding: 8px 6px; font-size: 12px; }
+    .lab { padding: 12px 0; } #details { display: block; margin: 7px auto; }
+    #reports > * { font-size: 12px; padding: 10px 4px; } .lab-status { font-size: 13px; }
   }
-  @keyframes ok-top { 0%, 6% { fill: var(--cube-top); stroke: var(--cube-line); } 8%, 100% { fill: var(--ok-top); stroke: var(--accent); } }
-  @keyframes ok-r { 0%, 6% { fill: var(--cube-r); stroke: var(--cube-line); } 8%, 100% { fill: var(--ok-r); stroke: var(--accent); } }
-  @keyframes ok-l { 0%, 6% { fill: var(--cube-l); stroke: var(--cube-line); } 8%, 100% { fill: var(--ok-l); stroke: var(--accent); } }
-  @keyframes slot-glow { 0%, 6% { fill: var(--bg); } 8%, 9% { fill: color-mix(in srgb, var(--accent) 26%, var(--bg)); } 11.5%, 100% { fill: var(--bg); } }
-  @keyframes email-lit { 0%, 11.5% { fill: var(--tool-top); } 12.5%, 14.8% { fill: color-mix(in srgb, var(--accent) 22%, var(--bg)); } 15.8%, 100% { fill: var(--tool-top); } }
-  @keyframes delivered { 0%, 11.8% { opacity: 0; } 12.8%, 14.8% { opacity: 1; } 15.8%, 100% { opacity: 0; } }
-
-  @keyframes hold-fall {
-    0%, 16.5% { transform: translateY(calc(-12px - var(--spread))); opacity: 0; }
-    18.5%, 20.5% { transform: translateY(calc(-1 * var(--spread))); opacity: 1; animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
-    24.5%, 34.6% { transform: translateY(150px); opacity: 1; }
-    35.2%, 100% { transform: translateY(150px); opacity: 0; }
-  }
-  @keyframes hold-low {
-    0%, 34.5% { transform: translateY(0); opacity: 0; }
-    34.6%, 35.2% { transform: translateY(0); opacity: 1; animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
-    39%, 46.3% { transform: translateY(calc(136px + var(--spread))); opacity: 1; }
-    47.5%, 100% { transform: translateY(calc(136px + var(--spread))); opacity: 0; }
-  }
-  @keyframes hold-top { 0%, 23% { fill: var(--cube-top); stroke: var(--cube-line); } 25%, 33% { fill: var(--hold-top); stroke: var(--warn); } 34.5%, 100% { fill: var(--ok-top); stroke: var(--accent); } }
-  @keyframes hold-r { 0%, 23% { fill: var(--cube-r); stroke: var(--cube-line); } 25%, 33% { fill: var(--hold-r); stroke: var(--warn); } 34.5%, 100% { fill: var(--ok-r); stroke: var(--accent); } }
-  @keyframes hold-l { 0%, 23% { fill: var(--cube-l); stroke: var(--cube-line); } 25%, 33% { fill: var(--hold-l); stroke: var(--warn); } 34.5%, 100% { fill: var(--ok-l); stroke: var(--accent); } }
-  @keyframes slot-open { 0%, 33.6% { fill: var(--gate-top); } 34.6%, 36% { fill: color-mix(in srgb, var(--accent) 26%, var(--bg)); } 39%, 100% { fill: var(--gate-top); } }
-  @keyframes pay-lit { 0%, 38.6% { fill: var(--tool-top); } 39.6%, 46.3% { fill: color-mix(in srgb, var(--accent) 22%, var(--bg)); } 47.5%, 100% { fill: var(--tool-top); } }
-  @keyframes approved { 0%, 39% { opacity: 0; } 40.2%, 46.3% { opacity: 1; } 47.5%, 100% { opacity: 0; } }
-  @keyframes approve-card { 0%, 25% { opacity: 0; } 26.5%, 34.5% { opacity: 1; } 36%, 100% { opacity: 0; } }
-  @keyframes ac-yes { 0%, 32.8% { fill: transparent; stroke: var(--plate-line); } 33.6%, 100% { fill: var(--accent); stroke: var(--accent); } }
-  @keyframes ac-yes-t { 0%, 32.8% { fill: var(--text-2); } 33.6%, 100% { fill: #0A0A0A; } }
-
-  @keyframes hidden-lit { 0%, 48.5% { opacity: .35; } 51%, 94% { opacity: 1; } 96%, 100% { opacity: .35; } }
-  @keyframes deny-fall {
-    0%, 52% { transform: translateY(calc(-12px - var(--spread))); opacity: 0; }
-    54.5%, 65% { transform: translateY(calc(-1 * var(--spread))); opacity: 1; animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
-    69.5%, 94% { transform: translateY(150px); opacity: 1; }
-    96%, 100% { transform: translateY(150px); opacity: 0; }
-  }
-  @keyframes deny-paint { 0%, 68% { opacity: 0; } 70.5%, 100% { opacity: 1; } }
-  @keyframes gate-hit { 0%, 68.5% { opacity: 0; } 71%, 94% { opacity: .7; } 96%, 100% { opacity: 0; } }
-  @keyframes res-no { 0%, 69.5% { opacity: 0; } 72%, 94% { opacity: 1; } 96%, 100% { opacity: 0; } }
-  @keyframes ledger-new {
-    0%, 81.5% { opacity: 0; transform: translateY(-14px); animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
-    85.5%, 94% { opacity: 1; transform: translateY(0); }
-    96%, 100% { opacity: 0; transform: translateY(0); }
-  }
-  @keyframes receipt { 0%, 84% { opacity: 0; } 87%, 94% { opacity: 1; } 96%, 100% { opacity: 0; } }
-
-  .scene-caption { position: relative; height: 46px; margin: 10px auto 0; max-width: 580px; }
-  .scene-caption p {
-    /* each caption is its own pill, as wide as its text */
-    position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%; box-sizing: border-box; margin: 0;
-    padding: 0 16px 0 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); display: flex; align-items: center; justify-content: center; gap: 12px;
-    text-align: center; font-size: 15px; line-height: 1.4; color: var(--text); white-space: nowrap; opacity: 0;
-  }
-  /* step counter at the end of the pill, from a CSS counter */
-  .scene-caption { counter-reset: cap; } .scene-caption p { counter-increment: cap; }
-  .scene-caption p::after { content: counter(cap) '/6'; flex: none; margin-left: 4px; font: 400 11.5px var(--mono); color: var(--text-3); }
-  /* the state of the call on stage, in the colour the scene uses for it */
-  .scene-caption b { flex: none; font: 500 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid; border-radius: 999px; padding: 4px 10px; color: var(--st, var(--text-2)); border-color: color-mix(in srgb, var(--st, var(--text-3)) 55%, transparent); background: color-mix(in srgb, var(--st, var(--text-3)) 12%, transparent); }
-  .scene-caption .st-ok { --st: var(--ok); } .scene-caption .st-hold { --st: var(--warn); } .scene-caption .st-no { --st: var(--danger); }
-  .scene-caption code { font: 500 0.92em var(--mono); color: var(--text-2); }
-  .scene-caption p:nth-child(1) { animation-name: cap1; } .scene-caption p:nth-child(2) { animation-name: cap2; } .scene-caption p:nth-child(3) { animation-name: cap3; } .scene-caption p:nth-child(4) { animation-name: cap4; } .scene-caption p:nth-child(5) { animation-name: cap5; } .scene-caption p:nth-child(6) { animation-name: cap6; }
-  @keyframes cap1 { 0% { opacity: 0; } 1%, 15.5% { opacity: 1; } 16%, 100% { opacity: 0; } }
-  @keyframes cap2 { 0%, 16% { opacity: 0; } 16.5%, 31.5% { opacity: 1; } 32%, 100% { opacity: 0; } }
-  @keyframes cap3 { 0%, 32% { opacity: 0; } 32.5%, 47.5% { opacity: 1; } 48%, 100% { opacity: 0; } }
-  @keyframes cap4 { 0%, 48% { opacity: 0; } 48.5%, 63.5% { opacity: 1; } 64%, 100% { opacity: 0; } }
-  @keyframes cap5 { 0%, 64% { opacity: 0; } 64.5%, 79.5% { opacity: 1; } 80%, 100% { opacity: 0; } }
-  @keyframes cap6 { 0%, 80% { opacity: 0; } 80.5%, 95.5% { opacity: 1; } 96%, 100% { opacity: 0; } }
-
-  @media (prefers-reduced-motion: reduce) {
-    .gate-scene *, .scene-caption p, .ascii .af { animation: none !important; }
-    .ascii .af:last-child { opacity: 1; }
-    .scene-stage { transition: none; } .scene-stage:hover { --open: 0px; }
-    .call-ok, .call-hold { opacity: 0; } /* the still shows the refused call only */
-    .call-deny { transform: translateY(150px); }
-    .deny-paint, .res-no, .ledger-new, .receipt, .ticket-hidden { opacity: 1; }
-    .gate-hit { opacity: .7; }
-    .scene-caption p:nth-child(5) { opacity: 1; }
-  }
-
 
   /* ---------- where it sits, the rule beside the refusal, the split ---------- */
   .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 48px; }
   .pair .term { margin: 0; }
-  .pair .term-body { min-height: 100%; }
+  .pair .term { display: flex; flex-direction: column; } .pair .term-body { flex: 1; }
   .steps h3 { display: flex; align-items: baseline; gap: 10px; }
   .steps .step-n { margin: 0; }
   .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
@@ -816,13 +719,6 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
     .br-d { display: none; }
     .hero-sub { flex-direction: column; align-items: flex-start; gap: 16px; }
     .hero .lede { font-size: 16.5px; }
-    .gate-scene { margin-top: 40px; }
-    .scene-stage { padding: 0; }
-    .scene-svg .scene-label, .scene-svg .approve-card, .scene-svg .pill, .scene-svg .tool-name, .scene-svg .receipt, .scene-svg > text, .scene-svg > line.leader { display: none; }
-    .scene-caption { height: 76px; }
-    .scene-caption p { border-radius: 12px; padding: 0 16px; }
-    .scene-caption p { font-size: 14.5px; flex-direction: column; gap: 6px; white-space: normal; }
-    .gate-scene { padding-bottom: 48px; }
     .install { font-size: 12px; }
     .install code { white-space: normal; overflow-wrap: anywhere; }
     .report { font-size: 11px; white-space: normal; }

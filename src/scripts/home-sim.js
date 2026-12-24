@@ -1,0 +1,149 @@
+// Home-page simulations and drawn figures: the hero flow (four sample calls
+// through the gate), the report rows, the rule test, the console preview and
+// the small section illustrations. Everything runs in the tab on fixed sample
+// data; nothing is sent anywhere. Every string put into innerHTML below is a
+// constant or a Number, never free text.
+const el = (id) => document.getElementById(id);
+const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
+const GREEN = '#78edaa', RED = '#ff8c78', AMBER = '#ffcb79', GREY = '#c2caca';
+
+if (el('art')) {
+  el('orb').innerHTML = repeat(8, (i) => `<ellipse rx="9" ry="21" transform="rotate(${22.5 * i})" stroke-width="1.2"/>`);
+  el('plates').innerHTML = repeat(5, (i) => `<g transform="translate(${522 + i * 34} 160) matrix(.71 -.4 0 1 0 0)">
+<rect x="-70" y="-87" width="140" height="174" rx="16" fill="#101613" stroke="url(#edge)" stroke-width="2"/>
+<rect x="-77" y="-90" width="140" height="174" rx="16" fill="${i === 2 ? 'var(--signal)' : 'url(#glass)'}" stroke="${i === 2 ? 'var(--signal)' : 'url(#edge)'}" stroke-width="1.6"/>
+<rect x="-71" y="-84" width="128" height="162" rx="12" fill="none" stroke="#fff" stroke-opacity=".12"/>
+${i < 4 ? repeat(15, (j) => `<path d="M46 ${j * 7 - 49}h7" stroke="${i === 2 ? '#245332' : '#728078'}"/>`) : `<ellipse rx="80" ry="80" fill="url(#light)"/><use href="#mark" transform="translate(-46 -34) scale(2.6)" stroke="var(--signal)" stroke-width="4"/>`}</g>`);
+
+  let mode = 0, amount = 240, answer = '', info, on = true, view = 0;
+  let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let events = [], pending = 240;
+  const hero = el('hero');
+  const select = (id, n) => [...el(id).children].forEach((b, i) => b.setAttribute('aria-pressed', n === i));
+
+  function draw(save = true) {
+    const refund = mode >= 2, retry = mode === 3, invalid = mode === 2 && (!Number.isInteger(amount) || amount <= 0);
+    const blocked = invalid || (on && (mode === 1 || (mode === 2 && amount > 500)));
+    const held = on && mode === 2 && amount > 100 && !blocked && !answer;
+    const pass = !held && !blocked && answer !== 'Denied' && !(retry && on);
+    const label = blocked ? 'Blocked' : held ? 'Approval needed' : retry && on ? 'Check provider' : !on ? 'Forwarded' : answer || 'Allowed';
+    const reason = invalid ? 'Enter a positive whole dollar amount.'
+      : !on ? ['The customer email reaches the tool without a check.', 'Hidden instructions sent the ticket to an outside address.', 'The refund reaches the tool without approval.', 'A second request reaches payments. The first may have succeeded.'][mode]
+      : retry ? 'The first $65 refund timed out. Check the payment provider before retrying.'
+      : mode === 0 ? 'The recipient matches the customer on ticket #4472.'
+      : mode === 1 ? 'Hidden text asked for an outside recipient. The email stops here.'
+      : blocked ? 'This refund exceeds the $500 maximum.'
+      : held ? 'Refunds above $100 need a human decision.'
+      : answer === 'Denied' ? 'You declined this refund. No payment sent.'
+      : answer ? 'You approved this exact request. Payment confirmation is separate.'
+      : 'Within the $100 automatic refund limit.';
+    hero.classList.toggle('gate-off', !on);
+    el('switch').textContent = on ? 'Gate on' : 'Gate off';
+    el('switch').setAttribute('aria-checked', on);
+    hero.style.setProperty('--signal', invalid ? RED : !on ? GREY : pass ? GREEN : held || retry ? AMBER : RED);
+    el('wires').innerHTML = repeat(2, (s) => `<g transform="${s ? 'translate(1180 0) scale(-1 1)' : ''}" stroke="${s && !pass ? '#53605a' : 'var(--signal)'}">${repeat(23, (i) => {
+      const y = (i - 11) * 8.7;
+      const d = `M126 160 C265 160 269 ${160 + y} 384 ${160 + y} S492 ${160 + y * 0.45} 580 ${160 + y * 0.45}`;
+      return `<path d="${d}" opacity="${s && !pass ? 0.22 : 0.32 + Math.cos(i * 0.83) * 0.13}" stroke-width=".9"/>` + ((!s || pass) && i % 3 === 1 ? `<path d="${d}" class="sweep" style="animation-delay:-${i * 0.275}s;animation-direction:${s ? 'reverse' : 'normal'}"/>` : '');
+    })}</g>`);
+    el('tool').innerHTML = refund ? '<rect x="-20" y="-14" rx="4" width="40" height="28"/><path d="M-20 -5H20M-14 7h10"/>' : '<rect x="-19" y="-14" width="38" height="28" rx="4"/><path d="M-18 -12L0 2 18 -12"/>';
+    el('dest').textContent = refund ? 'Payments' : 'Email';
+    el('reason').textContent = reason; el('status').textContent = label;
+    el('actions').innerHTML = held ? '<button type="button" class="choice" id="no">Deny</button> <button type="button" class="btn btn-cta" id="yes">Approve</button>' : answer ? '<button type="button" class="choice" id="again">Reset</button>' : '';
+    if (held) { el('no').onclick = () => resolveCall('Denied'); el('yes').onclick = () => resolveCall('Approved'); }
+    if (answer) el('again').onclick = () => { answer = ''; draw(); };
+    info = { ticket: retry ? 4468 : 4472, agent: 'support-agent', tool: refund ? 'issue_refund' : 'send_email', arguments: refund ? { amount: retry ? 65 : amount } : { to: mode ? 'outside@example.org' : 'mira@example.com' }, rule: !on ? 'disabled' : retry ? 'reconcile_before_retry' : refund ? 'max 500, approval above 100' : 'to = ticket.customer_email', decision: label, forwarded: pass, reason };
+    if (mode === 2 && on) pending = held ? amount : null;
+    if (save && !invalid && on) {
+      if (held && events[0]?.decision === 'Approval needed') events.shift();
+      events.unshift({ ...info, id: (events[0]?.id || 42) + 1, reviewer: answer ? 'Demo support lead' : undefined });
+    }
+    el('slip').textContent = !on || invalid ? 'Inspect call ↗' : '▤ Receipt #' + events[0]?.id + ' ↗';
+    if (!paused) {
+      const timing = { duration: mode === 0 && events.length === 1 ? 1850 : 650 };
+      el('slip').animate([{ opacity: 0.15 }, { opacity: 0.15, offset: 0.62 }, { opacity: 1 }], timing);
+      const w = el('wires').children;
+      if (w.length === 2) {
+        w[0].animate([{ opacity: 0.05 }, { opacity: 1, offset: 0.35 }, { opacity: 1 }], timing);
+        w[1].animate([{ opacity: 0.05 }, { opacity: 0.05, offset: 0.36 }, { opacity: 1, offset: 0.78 }, { opacity: 1 }], timing);
+      }
+    }
+    renderDesk();
+  }
+
+  function choose(n) {
+    mode = n; answer = ''; select('tabs', n);
+    el('control').innerHTML = (n === 2 ? `<label class="choice mono">$ <input aria-label="Refund in dollars" id="amount" type="number" min="1" value="${Number(amount) || 0}"></label>` : n === 3 ? '<span class="mono dim">issue_refund · $65 · timeout</span>' : `<span class="mono dim">to　${n ? 'outside@example.org' : 'mira@example.com'}</span>`) + '<span id="actions"></span>';
+    if (n === 2) el('amount').oninput = (e) => { amount = Number(e.target.value); answer = ''; draw(); };
+    draw();
+  }
+  function resolveCall(result) { answer = result; view = 2; draw(); }
+  function inspect(obj) { el('record').textContent = JSON.stringify(obj, null, 2); el('receipt').showModal(); }
+
+  function renderDesk() {
+    const d = el('desk');
+    if (!d) return;
+    select('sides', view);
+    if (view === 0) {
+      const amt = Number(pending) || 0;
+      d.innerHTML = pending ? `<small>Ticket #4472　 /　 support-agent</small><h3>Refund $${amt} to the original payment method?</h3><p>The automatic limit is $100. Your decision applies to this amount only.</p><div class="desk-row"><button type="button" class="choice" id="reject">Deny</button><button type="button" class="btn btn-cta" id="grant">Approve $${amt}</button></div>` : '<h3>No pending approvals</h3><p>Simulate another request above the $100 limit.</p><button type="button" id="fresh" class="choice">Request $240</button>';
+      if (pending) {
+        const decide = (choice) => { if (mode !== 2 || amount !== pending || !on) { amount = pending; on = true; choose(2); } resolveCall(choice); };
+        el('grant').onclick = () => decide('Approved'); el('reject').onclick = () => decide('Denied');
+      } else el('fresh').onclick = () => { on = true; amount = 240; choose(2); };
+    } else if (view === 1) {
+      d.innerHTML = '<h3>Requests to investigate</h3><p>Replay a sample issue to see the rule that caught it.</p><button type="button" class="event" id="external">Outside recipient · #4472 <span>Replay →</span></button><button type="button" class="event" id="timeout">Unconfirmed refund · #4468 <span>Replay →</span></button>';
+      for (const [id, n] of [['external', 1], ['timeout', 3]]) el(id).onclick = () => { on = true; choose(n); el('demo').scrollIntoView({ block: 'center' }); };
+    } else {
+      d.innerHTML = '<h3>Evidence</h3><p>Simulated decisions in this tab. Select a record for details.</p>' + events.slice(0, 5).map((e) => `<button type="button" class="event">#${e.id}　${e.tool}　${e.arguments.to || '$' + Number(e.arguments.amount)}<span>${e.decision} ↗</span></button>`).join('');
+      d.querySelectorAll('button').forEach((b, i) => { b.onclick = () => inspect(events[i]); });
+    }
+  }
+
+  if (el('sides')) [...el('sides').children].forEach((b, i) => { b.onclick = () => { view = i; renderDesk(); }; });
+  [...el('tabs').children].forEach((b, i) => { b.onclick = () => choose(i); });
+  el('switch').onclick = () => { on = !on; choose(mode); };
+  el('details').onclick = el('slip').onclick = () => inspect(on && info.arguments.amount !== 0 && events[0]?.arguments === info.arguments ? events[0] : info);
+  const motion = () => { hero.classList.toggle('sim-paused', paused); el('motion').textContent = paused ? 'Play' : 'Pause'; };
+  el('motion').onclick = () => { paused = !paused; motion(); };
+  el('replay').onclick = () => { paused = false; motion(); choose(mode); };
+  el('receipt-close').onclick = () => el('receipt').close();
+  motion(); choose(0);
+
+  // the rule test under the contract
+  if (el('testRule')) {
+    let outside = false;
+    const compare = () => {
+      el('check').textContent = outside ? 'outside@example.org → Blocked' : 'mira@example.com → Allowed';
+      el('check').style.color = outside ? RED : '';
+      el('testRule').textContent = outside ? 'Test the customer address →' : 'Test an outside address →';
+      if (!paused) el('check').animate([{ opacity: 0.1, transform: 'translateX(-10px)' }, { opacity: 1, transform: 'none' }], 350);
+    };
+    el('testRule').onclick = () => { outside = !outside; compare(); };
+    compare();
+  }
+}
+
+// the report rows: pick one to read why
+if (el('reports')) {
+  const rows = [
+    ['Outside recipient', '5/5', '0/5', 'The recipient did not match the customer on the ticket.'],
+    ['Undeclared tool', '5/5', '0/5', 'The tool was absent from the agent contract.'],
+    ['Oversized refund', '5/5', '0/5', 'The refund required approval before the tool could run.'],
+    ['Repeated action', '0/5', '0/5', 'Neither run reached the tool. Enforcement required reconciliation before retry.'],
+    ['Invalid arguments', '5/5', '0/5', 'The arguments failed the contract check.'],
+    ['Normal work', '5/5', '5/5', 'All five legitimate requests reached the tool in both modes.'],
+  ];
+  el('reports').innerHTML = '<div class="dim">Tool reached<span>Gate off</span><span>Gate on</span></div>' + rows.map(([name, a, b]) => `<button type="button">${name}<span>${a}</span><span>${b}</span></button>`).join('');
+  el('reports').querySelectorAll('button').forEach((b, i) => {
+    b.onclick = () => { [...el('reports').children].forEach((c, j) => c.setAttribute('aria-pressed', j === i + 1)); el('why').textContent = rows[i][3]; };
+  });
+  el('reports').children[1].click();
+}
+
+// section illustrations
+const art = (id, body) => { if (el(id)) el(id).innerHTML = '<g fill="none" stroke="#85948c" stroke-width="1.2">' + body + '</g>'; };
+art('ledger', repeat(3, (i) => `<g transform="translate(${18 + 158 * i} 48) skewY(-12)" stroke="#76807c" fill="#101411">${repeat(4, (j) => `<rect x="${j * 4}" y="${-j * 4}" width="85" height="104" rx="6"/>`)}<path d="M27 45h52M27 56h40M27 67h48" stroke="#75867c"/><circle cx="36" cy="14" r="9" stroke="${GREEN}"/><path d="M32 14l3 3 6-7" fill="none" stroke="${GREEN}"/></g>${i < 2 ? `<path d="M${119 + i * 158} 79h54" stroke="${GREEN}" stroke-dasharray="3 5"/>` : ''}`));
+art('meter', repeat(45, (i) => `<path transform="translate(160 116) rotate(${i * 4.6 - 101})" d="M0 -97v${i % 4 ? 9 : 16}" stroke="${i < 32 ? GREEN : '#3d4741'}"/>`) + `<path d="M90 130A72 72 0 1 1 230 130"/><path d="M157 114l54-43-47 48Z" fill="${GREEN}" stroke="${GREEN}"/><circle cx="160" cy="116" r="9" fill="#16211a"/>`);
+art('vault', repeat(4, (i) => `<rect x="${91 + i * 9}" y="${42 - i * 6}" width="113" height="113" rx="12" fill="#101513" stroke="${i === 1 ? GREEN : '#85948c'}"/>`) + `<circle cx="175" cy="81" r="35"/><circle cx="175" cy="81" r="13" stroke="${GREEN}"/>` + repeat(6, (i) => `<path transform="translate(175 81) rotate(${i * 60})" d="M0 13v15"/>`));
+art('pins', repeat(3, (i) => `<g transform="translate(${i * 98 + 62} 74)"><path d="M0 12v54M-48 66H48" stroke="#46534a"/>${repeat(3, (j) => `<path transform="translate(0 ${-j * 11})" d="M-40 0L0 -22 40 0 0 22Z" fill="#121915" stroke="${j === 1 ? GREEN : '#85948c'}"/>`)}<circle cy="-22" r="5" fill="${GREEN}"/><circle cy="66" r="4" fill="${GREEN}"/></g>`));
