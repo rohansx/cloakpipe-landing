@@ -132,9 +132,8 @@ if (el('art')) {
   [...el('tabs').children].forEach((b, i) => { b.onclick = () => choose(i); });
   el('switch').onclick = () => { on = !on; choose(mode); };
   el('details').onclick = el('slip').onclick = () => inspect(on && info.arguments.amount !== 0 && events[0]?.arguments === info.arguments ? events[0] : info);
-  const motion = () => { hero.classList.toggle('sim-paused', paused); el('motion').textContent = paused ? 'Play' : 'Pause'; };
+  const motion = () => { hero.classList.toggle('sim-paused', paused); const b = el('motion'); b.textContent = paused ? '▶' : '❚❚'; b.title = paused ? 'Play' : 'Pause'; b.setAttribute('aria-label', paused ? 'Play the animation' : 'Pause the animation'); };
   el('motion').onclick = () => { paused = !paused; motion(); };
-  el('replay').onclick = () => { paused = false; motion(); choose(mode); };
   el('receipt-close').onclick = () => el('receipt').close();
   motion(); choose(0);
 
