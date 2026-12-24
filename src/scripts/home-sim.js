@@ -64,8 +64,10 @@ if (el('art')) {
       const d = `M126 160 C265 160 269 ${160 + y} 384 ${160 + y} S492 ${160 + y * 0.45} 580 ${160 + y * 0.45}`;
       return `<path d="${d}" opacity="${s && !pass ? 0.22 : 0.32 + Math.cos(i * 0.83) * 0.13}" stroke-width=".9"/>` + ((!s || pass) && i % 3 === 1 ? `<path d="${d}" class="sweep" style="animation-delay:-${i * 0.275}s;animation-direction:${s ? 'reverse' : 'normal'}"/>` : '');
     })}</g>`);
-    el('tool').innerHTML = refund ? '<rect x="-20" y="-14" rx="4" width="40" height="28"/><path d="M-20 -5H20M-14 7h10"/>' : '<rect x="-19" y="-14" width="38" height="28" rx="4"/><path d="M-18 -12L0 2 18 -12"/>';
-    el('dest').textContent = refund ? 'Payments' : 'Email';
+    // where the call is headed: the customer's inbox, an outsider's inbox, or the payment provider
+    const outside = mode === 1;
+    el('tool').innerHTML = refund ? '<rect x="-20" y="-14" rx="4" width="40" height="28"/><path d="M-20 -5H20M-14 7h10"/>' : outside ? '<circle cy="-6" r="7"/><path d="M-14 15c0-9 6-13 14-13s14 4 14 13"/><path d="M13 -15v8M13 -3v.5" stroke="#ff8c78" stroke-width="2"/>' : '<rect x="-19" y="-14" width="38" height="28" rx="4"/><path d="M-18 -12L0 2 18 -12"/>';
+    el('dest').textContent = refund ? 'Payments' : outside ? 'Outside address' : 'Customer inbox';
     el('reason').textContent = reason; el('status').textContent = label;
     el('actions').innerHTML = held ? '<button type="button" class="choice" id="no">Deny</button> <button type="button" class="btn btn-cta" id="yes">Approve</button>' : answer ? '<button type="button" class="choice" id="again">Reset</button>' : '';
     if (held) { el('no').onclick = () => resolveCall('Denied'); el('yes').onclick = () => resolveCall('Approved'); }
