@@ -14,30 +14,34 @@ if (el('art')) {
   // pointer parallax, the hover lift and the idle float never fight over one
   // transform. The hit area sits on the still outer group, so a lifted plate
   // does not slide out from under the pointer and flicker.
-  const STAGES = ['Contract', 'Arguments', 'Approval', 'Side effects', 'Ledger'];
+  const STAGES = ['Contract', 'Arguments', 'Approval', 'Side effects', 'Ledger']; // left to right, the way a call travels
   const R = (x, y, extra) => `<rect x="${x}" y="${y}" width="140" height="174" rx="16" ${extra}/>`;
-  const SKEW = 'matrix(.71 -.4 0 1 0 0)';
+  // The plates face the incoming call: the front one is on the left and
+  // carries the mark. Small and close together, like a deck of machined steel.
+  const SKEW = 'matrix(.6 .34 0 .85 0 0)', GAP = 25;
   // the CloakPipe mark, as in the nav bar (public/brand/cloakpipe-logo.svg)
   const MARK = '<path d="M29 20 L10 20 L0 30 L0 50 L10 60 L37 60 L47 50 L47 33 L35 33 L35 45 L32 48 L15 48 L12 45 L12 35 L15 32 L29 32 Z"/><path d="M53 40 L72 40 L82 30 L82 10 L72 0 L45 0 L35 10 L35 27 L47 27 L47 15 L50 12 L67 12 L70 15 L70 25 L67 28 L53 28 Z"/>';
-  el('plates').innerHTML = repeat(5, (i) => {
-    const depth = 16;
-    const edge = (fill, rim, dark) => repeat(depth, (k) => {
+  const rivet = (x, y) => `<circle cx="${x}" cy="${y}" r="3.4" fill="url(#rivet)" stroke="#000" stroke-opacity=".55" stroke-width=".6"/>`;
+  el('plates').innerHTML = repeat(5, (i) => { // i = 0 is the rear plate on the right, 4 the front plate on the left
+    const depth = 13, front = i === 4;
+    const edge = (fill, dark) => repeat(depth, (k) => {
       const o = depth - k, y = -90 + o * 0.45;
-      return R(-77 + o, y, `fill="${fill}"${k ? '' : ` stroke="${rim}" stroke-width="1"`}`) + R(-77 + o, y, `fill="#000" opacity="${dark - k * 0.022}"`);
+      return R(-77 - o, y, `fill="${fill}"`) + R(-77 - o, y, `fill="#000" opacity="${dark - k * 0.03}"`);
     });
-    return `<g class="plate" data-i="${i}" style="--k:${i - 2}" transform="translate(${522 + i * 34} 160)">
+    return `<g class="plate" data-p="${4 - i}" style="--k:${2 - i}" transform="translate(${590 + (2 - i) * GAP} 160)">
 <g class="plate-par"><g class="plate-hov"><g class="plate-bob" style="animation-delay:${-i * 0.9}s">
-<ellipse class="plate-floor" cx="14" cy="104" rx="62" ry="9" fill="#000" opacity=".55" filter="url(#soft)"/>
-<ellipse class="plate-bloom" cx="0" cy="0" rx="70" ry="96" fill="var(--signal)" filter="url(#bloom)"/>
+<ellipse class="plate-floor" cx="-12" cy="92" rx="52" ry="8" fill="#000" opacity=".6" filter="url(#soft)"/>
+<ellipse class="plate-bloom" cx="0" cy="0" rx="60" ry="84" fill="var(--signal)" filter="url(#bloom)"/>
 <g transform="${SKEW}">
-<g>${edge('#2a3430', '#8b9a92', 0.55)}</g><g class="plate-lit">${edge('var(--signal)', 'var(--signal)', 0.62)}</g>
-${R(-77, -90, 'fill="url(#glass)"')}${R(-77, -90, 'class="plate-lit" fill="var(--signal)"')}
-${R(-77, -90, 'fill="url(#shade)"')}${R(-77, -90, 'fill="url(#sheen)"')}
-${R(-77, -90, 'fill="none" stroke="url(#edge)" stroke-width="1.4"')}
-<rect class="plate-inner" x="-71" y="-84" width="128" height="162" rx="11" fill="none" stroke="#fff" stroke-opacity=".12"/>
-<path d="M-61 -89.2H47" stroke="#fff" stroke-opacity=".75" stroke-width="1.2" stroke-linecap="round"/>
-${i < 4 ? repeat(15, (j) => `<path class="plate-tick" d="M46 ${j * 7 - 49}h7" stroke="#728078"/>`) : `<g transform="translate(-58 -41) scale(1.24)"><g transform="translate(1.2 1.6)" fill="#000" opacity=".5">${MARK}</g><g fill="var(--signal)" filter="url(#glow)">${MARK}</g></g>`}
-${R(-77, -90, `class="plate-dim" fill="#000" opacity="${(4 - i) * 0.06}"`)}
+<g>${edge('url(#steel-side)', 0.5)}</g><g class="plate-lit">${edge('var(--signal)', 0.6)}</g>
+${R(-77, -90, 'fill="url(#steel)"')}${R(-77, -90, 'class="plate-lit" fill="var(--signal)"')}
+${R(-77, -90, 'fill="url(#brush)"')}${R(-77, -90, 'fill="url(#shade)"')}${R(-77, -90, 'fill="url(#sheen)"')}
+${R(-77, -90, 'fill="none" stroke="url(#edge)" stroke-width="1.5"')}
+<rect class="plate-inner" x="-73" y="-86" width="132" height="166" rx="13" fill="none" stroke="#000" stroke-opacity=".5"/>
+<rect class="plate-inner" x="-72" y="-85" width="130" height="164" rx="12" fill="none" stroke="#fff" stroke-opacity=".1"/>
+${rivet(-62, -75)}${rivet(48, -75)}${rivet(-62, 69)}${rivet(48, 69)}
+${front ? `<g transform="translate(-55 -39) scale(1.17)"><g transform="translate(1 1.6)" fill="#000" opacity=".6">${MARK}</g><g fill="var(--signal)" filter="url(#glow)">${MARK}</g></g>` : repeat(9, (j) => `<path class="plate-tick" d="M-6 ${j * 9 - 39}h${j % 3 ? 18 : 30}" stroke="#9aa6a1" stroke-opacity=".5"/>`)}
+${R(-77, -90, `class="plate-dim" fill="#000" opacity="${(4 - i) * 0.07}"`)}
 </g></g></g></g>
 <g transform="${SKEW}">${R(-77, -90, 'class="plate-hit" fill="transparent"')}</g></g>`;
   });
@@ -50,7 +54,7 @@ ${R(-77, -90, `class="plate-dim" fill="#000" opacity="${(4 - i) * 0.06}"`)}
   });
   fig.addEventListener('pointerleave', () => { stack.style.setProperty('--px', 0); stack.style.setProperty('--py', 0); });
   stack.querySelectorAll('.plate').forEach((g) => {
-    g.addEventListener('pointerenter', () => { el('plate-name').textContent = STAGES[g.dataset.i]; el('plate-name').classList.add('on'); });
+    g.addEventListener('pointerenter', () => { el('plate-name').textContent = STAGES[g.dataset.p]; el('plate-name').classList.add('on'); });
     g.addEventListener('pointerleave', () => el('plate-name').classList.remove('on'));
   });
 
@@ -78,7 +82,7 @@ ${R(-77, -90, `class="plate-dim" fill="#000" opacity="${(4 - i) * 0.06}"`)}
       : 'Within the $100 automatic refund limit.';
     hero.classList.toggle('gate-off', !on);
     const decided = !on ? -1 : retry ? 3 : mode === 2 && !blocked ? 2 : 1;
-    stack.querySelectorAll('.plate').forEach((g, i) => g.classList.toggle('lit', i === decided));
+    stack.querySelectorAll('.plate').forEach((g) => g.classList.toggle('lit', Number(g.dataset.p) === decided));
     el('switch').textContent = on ? 'Gate on' : 'Gate off';
     el('switch').setAttribute('aria-checked', on);
     hero.style.setProperty('--signal', invalid ? RED : !on ? GREY : pass ? GREEN : held || retry ? AMBER : RED);

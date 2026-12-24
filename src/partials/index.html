@@ -17,11 +17,14 @@
    <figure class="flow reveal" data-d="3" id="demo" aria-label="A simulated call moving from an agent through the CloakPipe gate to a tool. Pick a sample call below to see what the gate decides.">
 <svg id="art" viewBox="0 0 1180 327" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
-<linearGradient id="glass" x2=".8" y2="1"><stop stop-color="#53615b"/><stop offset=".18" stop-color="#242c29"/><stop offset=".54" stop-color="#131816"/><stop offset="1" stop-color="#070a09"/></linearGradient>
-<linearGradient id="edge" x2="0" y2="1"><stop stop-color="#e4fff0"/><stop offset=".32" stop-color="#68706c"/><stop offset=".65" stop-color="#222924"/><stop offset="1" stop-color="#89978e"/></linearGradient>
+<linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#59625f"/><stop offset=".16" stop-color="#2b3331"/><stop offset=".34" stop-color="#474f4c"/><stop offset=".5" stop-color="#1c2221"/><stop offset=".7" stop-color="#363e3b"/><stop offset=".86" stop-color="#151a19"/><stop offset="1" stop-color="#2c3432"/></linearGradient>
+<linearGradient id="steel-side" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#aab4af"/><stop offset=".3" stop-color="#5a6460"/><stop offset=".7" stop-color="#323a37"/><stop offset="1" stop-color="#7a8580"/></linearGradient>
+<linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1fff7"/><stop offset=".3" stop-color="#7d8783"/><stop offset=".62" stop-color="#1e2422"/><stop offset="1" stop-color="#a3aea9"/></linearGradient>
+<radialGradient id="rivet" cx=".35" cy=".3" r=".8"><stop stop-color="#dfe7e3"/><stop offset=".45" stop-color="#6c7672"/><stop offset="1" stop-color="#1b201f"/></radialGradient>
+<pattern id="brush" width="140" height="7" patternUnits="userSpaceOnUse"><path d="M0 .5H140" stroke="#fff" stroke-opacity=".07"/><path d="M0 2H140" stroke="#000" stroke-opacity=".16"/><path d="M0 3.5H140" stroke="#fff" stroke-opacity=".035"/><path d="M0 5H140" stroke="#000" stroke-opacity=".1"/><path d="M0 6.2H140" stroke="#fff" stroke-opacity=".05"/></pattern>
 <radialGradient id="light"><stop stop-color="var(--signal)" stop-opacity=".19"/><stop offset="1" stop-color="var(--signal)" stop-opacity="0"/></radialGradient>
 <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="#889d96" opacity=".46"/></pattern>
-<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".3"/><stop offset=".22" stop-color="#fff" stop-opacity=".07"/><stop offset=".23" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/><stop offset=".63" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".34"/><stop offset=".14" stop-color="#fff" stop-opacity=".05"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/><stop offset=".47" stop-color="#fff" stop-opacity=".16"/><stop offset=".53" stop-color="#fff" stop-opacity=".02"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
 <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity="0"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient>
 <filter id="soft" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="7"/></filter>
 <filter id="bloom" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="26"/></filter>
@@ -446,15 +449,15 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
   .gate-off #plates > g { translate: 0 -19px; opacity: .48; } .gate-off #plates > g:nth-child(even) { translate: 0 17px; }
   .plate-par, .plate-hov, .plate-bob, .plate-floor, .plate-bloom { pointer-events: none; }
   .plate-hit { pointer-events: all; cursor: pointer; }
-  .plate-par { --fan: 0; transform: translate(calc((var(--px, 0) * 9px + var(--fan) * 13px) * var(--k)), calc(var(--py, 0) * var(--k) * -5px)); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+  .plate-par { --fan: 0; transform: translate(calc((var(--px, 0) * 7px + var(--fan) * 11px) * var(--k)), calc(var(--py, 0) * var(--k) * -5px)); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
   #plates:hover .plate-par { --fan: 1; }
   .plate-hov { transition: transform .45s cubic-bezier(.2, .9, .25, 1.2); }
-  .plate:hover .plate-hov { transform: translate(-5px, -22px); }
+  .plate:hover .plate-hov { transform: translate(4px, -18px); }
   .plate-bob { animation: plate-bob 5.5s ease-in-out infinite; }
   @keyframes plate-bob { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(4px); } }
   .plate-lit, .plate-bloom { opacity: 0; transition: opacity .45s ease; }
   .plate.lit .plate-lit { opacity: 1; } .plate.lit .plate-bloom { opacity: .3; }
-  .plate.lit .plate-tick { stroke: #245332; } .plate.lit .plate-inner { stroke-opacity: .35; } .plate.lit .plate-dim { opacity: 0; }
+  .plate.lit .plate-tick { stroke: #0c2a18; stroke-opacity: .7; } .plate.lit .plate-dim { opacity: 0; }
   .plate-dim { transition: opacity .3s ease; } .plate:hover .plate-dim { opacity: 0; }
   .plate-floor { transition: opacity .45s ease, transform .45s ease; transform-box: fill-box; transform-origin: center; }
   .plate:hover .plate-floor { opacity: .3; transform: scale(1.25); }
@@ -490,7 +493,7 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
   /* ---------- section simulations and drawings ---------- */
   .rule-test { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 14px 20px; border-top: 1px solid var(--line); font-size: 14px; }
   #check { font-size: 12px; color: var(--accent); } #testRule { color: var(--accent); } #testRule:hover { color: var(--text); }
-  .job-art { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto 14px; overflow: visible; }
+  .job-art { display: block; width: auto; max-width: 100%; height: 84px; margin: 0 auto 10px; overflow: visible; }
   /* meter: the needle climbs to the budget line and is stopped there */
   .job-art .needle { animation: needle 5s cubic-bezier(.5, 0, .3, 1) infinite; }
   @keyframes needle { 0%, 6% { transform: rotate(-112deg); } 58% { transform: rotate(4deg); } 62% { transform: rotate(-3deg); } 66%, 90% { transform: rotate(0deg); } 100% { transform: rotate(-112deg); } }
@@ -672,14 +675,15 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
      feed the green decision pipeline, and the green path runs on through the
      neutral core to the ledger. Hierarchy comes from surfaces, not outlines. */
   .planes-fig { --go: color-mix(in srgb, var(--accent) 55%, transparent); }
-  .pn-node, .pn-group { border: 1px solid var(--line); border-radius: 4px; padding: 12px; transition: border-color 150ms ease; }
+  .pn-node, .pn-group { border: 1px solid var(--line); border-radius: 4px; padding: 15px 14px; transition: border-color 150ms ease; }
   .pn-node { text-align: center; color: var(--text-3); }
   .pn-group { background: var(--surface); }
   .pn-group:hover, .pn-parts li:hover { border-color: var(--text-4); }
   .pn-gate, .pn-gate:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 11%, var(--bg)); padding: 20px 14px; }
   .pn-gate .pn-h { font-size: 12.5px; }
   .planes-fig { display: flex; flex-direction: column; }
-  .pn-links { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1 0 24px; } /* the connectors take up the slack, so the diagram is as tall as the cards beside it */
+  .pn-links { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1 0 34px; }
+  .pn-group { flex: 0 1 auto; }
   .pn-links.one { grid-template-columns: 1fr; }
   .pn-links i { position: relative; width: 1px; background: var(--text-4); justify-self: center; }
   .pn-links.into i { background: var(--go); }
@@ -696,13 +700,14 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
   .pn-h:last-child { margin-bottom: 0; }
   .pn-parts { list-style: none; display: grid; gap: 6px; }
   .pn-parts.two { grid-template-columns: 1fr 1fr; }
-  .pn-parts li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface-2); color: var(--text); transition: border-color 150ms ease; }
+  .pn-parts li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface-2); color: var(--text); transition: border-color 150ms ease; }
   .jobs { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-content: stretch; }
-  .jobs li { display: flex; flex-direction: column; padding: 18px 20px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .jobs li { display: flex; flex-direction: column; padding: 14px 16px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
   .jobs li:first-child { grid-column: 1 / -1; }
   .jobs .job-v { display: block; margin-bottom: 16px; padding: 9px 12px; border-radius: 8px; background: var(--bg); font: 400 12px/1.5 var(--mono); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .jobs .job-v i { font-style: normal; } .jobs .no { color: var(--danger); } .jobs .ok { color: var(--accent); } .jobs .dim { color: var(--text-3); }
-  .jobs h3 { margin-bottom: 6px; }
+  .jobs h3 { margin-bottom: 4px; font-size: 18px; } .jobs p { font-size: 14.5px; line-height: 1.5; }
+  .jobs .job-v { margin-bottom: 12px; padding: 7px 10px; }
 
   /* ---------- terminal ---------- */
   .term { margin: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
