@@ -59,11 +59,16 @@ if (el('art')) {
     el('switch').textContent = on ? 'Gate on' : 'Gate off';
     el('switch').setAttribute('aria-checked', on);
     hero.style.setProperty('--signal', invalid ? RED : !on ? GREY : pass ? GREEN : held || retry ? AMBER : RED);
-    el('wires').innerHTML = repeat(2, (s) => `<g transform="${s ? 'translate(1180 0) scale(-1 1)' : ''}" stroke="${s && !pass ? '#53605a' : 'var(--signal)'}">${repeat(23, (i) => {
+    el('demo').classList.toggle('pass', pass);
+    el('wires').innerHTML = repeat(2, (s) => `<g transform="${s ? 'translate(1180 0) scale(-1 1)' : ''}" stroke="${s && !pass ? '#53605a' : 'var(--signal)'}"><g class="breath${s ? ' b' : ''}">${repeat(23, (i) => {
       const y = (i - 11) * 8.7;
       const d = `M126 160 C265 160 269 ${160 + y} 384 ${160 + y} S492 ${160 + y * 0.45} 580 ${160 + y * 0.45}`;
-      return `<path d="${d}" opacity="${s && !pass ? 0.22 : 0.32 + Math.cos(i * 0.83) * 0.13}" stroke-width=".9"/>` + ((!s || pass) && i % 3 === 1 ? `<path d="${d}" class="sweep" style="animation-delay:-${i * 0.275}s;animation-direction:${s ? 'reverse' : 'normal'}"/>` : '');
-    })}</g>`);
+      const live = !s || pass, dir = s ? 'reverse' : 'normal'; // the far side flows outward, and only when the call passes
+      const sweep = (cls, len, dur, delay) => `<path d="${d}" pathLength="100" class="sweep${cls}" style="--l:${len};--d:${dur}s;animation-delay:-${delay}s;animation-direction:${dir}"/>`;
+      return `<path d="${d}" opacity="${s && !pass ? 0.22 : 0.32 + Math.cos(i * 0.83) * 0.13}" stroke-width=".9"/>`
+        + (live ? sweep('', 5 + (i % 4) * 4, 2.4 + (i % 5) * 0.55, i * 0.41) : '')
+        + (live && i % 2 ? sweep(' dot', 0.01, 1.9 + (i % 3) * 0.6, i * 0.29) : '');
+    })}</g></g>`) + '<circle class="ring" cx="88" cy="160" r="38"/><circle class="ring out" cx="1092" cy="160" r="38"/>';
     // where the call is headed: the customer's inbox, an outsider's inbox, or the payment provider
     const outside = mode === 1;
     el('tool').innerHTML = refund ? '<rect x="-20" y="-14" rx="4" width="40" height="28"/><path d="M-20 -5H20M-14 7h10"/>' : outside ? '<circle cy="-6" r="7"/><path d="M-14 15c0-9 6-13 14-13s14 4 14 13"/><path d="M13 -15v8M13 -3v.5" stroke="#ff8c78" stroke-width="2"/>' : '<rect x="-19" y="-14" width="38" height="28" rx="4"/><path d="M-18 -12L0 2 18 -12"/>';
@@ -83,7 +88,7 @@ if (el('art')) {
       const timing = { duration: mode === 0 && events.length === 1 ? 1850 : 650 };
       el('slip').animate([{ opacity: 0.15 }, { opacity: 0.15, offset: 0.62 }, { opacity: 1 }], timing);
       const w = el('wires').children;
-      if (w.length === 2) {
+      if (w.length >= 2) {
         w[0].animate([{ opacity: 0.05 }, { opacity: 1, offset: 0.35 }, { opacity: 1 }], timing);
         w[1].animate([{ opacity: 0.05 }, { opacity: 0.05, offset: 0.36 }, { opacity: 1, offset: 0.78 }, { opacity: 1 }], timing);
       }
@@ -173,3 +178,9 @@ art('ledger', repeat(3, (i) => `${floor(66 + 158 * i, 156, 44)}<g class="doc" st
 art('meter', floor(160, 150, 70) + `<g transform="translate(160 116)">${repeat(45, (i) => `<path class="tick" style="--t:${i}" transform="rotate(${i * 4.6 - 101})" d="M0 -97v${i % 4 ? 9 : 16}" stroke="${i < 32 ? GREEN : '#3d4741'}"/>`)}<path d="M-70 14A72 72 0 1 1 70 14" fill="#0f1412"/><path d="M-70 14A72 72 0 1 1 70 14" stroke="#fff" stroke-opacity=".12" transform="translate(0 2)"/><g class="needle"><path d="M-3 -2l54-43-47 48Z" fill="${GREEN}" stroke="${GREEN}"/></g><circle r="9" fill="#16211a"/><circle r="3" fill="${GREEN}" stroke="none"/></g>`);
 art('vault', floor(160, 160, 62) + repeat(4, (i) => `<g class="leaf" style="--l:${3 - i}"><rect x="${91 + i * 9}" y="${42 - i * 6}" width="113" height="113" rx="12" fill="${i === 3 ? '#131917' : '#101513'}" stroke="${i === 1 ? GREEN : '#85948c'}"/></g>`) + `<g class="leaf" style="--l:0"><path d="M130 30H219" stroke="#fff" stroke-opacity=".35"/><circle cx="175" cy="81" r="35" fill="#0d1210"/><g transform="translate(175 81)"><g class="dial"><circle r="13" stroke="${GREEN}"/>${repeat(6, (i) => `<path transform="rotate(${i * 60})" d="M0 13v15"/>`)}<circle cy="-24" r="2.4" fill="${GREEN}" stroke="none"/></g></g></g>`);
 art('pins', repeat(3, (i) => `${floor(i * 98 + 62, 142, 34)}<g transform="translate(${i * 98 + 62} 74)"><path d="M0 12v54M-48 66H48" stroke="#46534a"/><circle class="pulse" style="--p:${i}" cy="66" r="4" fill="${GREEN}" stroke="none"/>${repeat(3, (j) => `<g class="tile" style="--j:${j};--p:${i}"><path transform="translate(0 ${-j * 11})" d="M-40 0L0 -22 40 0 0 22Z" fill="${j === 2 ? '#161e1a' : '#121915'}" stroke="${j === 1 ? GREEN : '#85948c'}"/></g>`)}<g class="tile" style="--j:2;--p:${i}"><circle cy="-22" r="5" fill="${GREEN}" stroke="none"/></g></g>`));
+
+// The architecture slabs get their thickness here: six layers under each face,
+// and the CloakPipe mark on the decision layer.
+document.querySelectorAll('.planes-fig .slab').forEach((slab) => {
+  slab.innerHTML = repeat(6, (z) => `<i style="--z:${z}"></i>`) + (slab.closest('.gate') ? '<svg viewBox="0 0 82 60"><path d="M29 20 L10 20 L0 30 L0 50 L10 60 L37 60 L47 50 L47 33 L35 33 L35 45 L32 48 L15 48 L12 45 L12 35 L15 32 L29 32 Z"/><path d="M53 40 L72 40 L82 30 L82 10 L72 0 L45 0 L35 10 L35 27 L47 27 L47 15 L50 12 L67 12 L70 15 L70 25 L67 28 L53 28 Z"/></svg>' : '');
+});

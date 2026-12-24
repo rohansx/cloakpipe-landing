@@ -165,44 +165,32 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
     </div>
     <div class="planes-grid reveal">
       <figure class="planes-fig" aria-label="Architecture: agents and apps reach the LLM plane and the tool plane. Both planes hand every call to one decision pipeline, which reads the shared core and writes one evidence ledger.">
-        <p class="pn-node">Agents and apps</p>
-        <div class="pn-links" aria-hidden="true"><i></i><i></i></div>
-        <div class="pn-pair">
-          <div class="pn-group pn-llm">
-            <p class="pn-h">LLM plane</p>
-            <ul class="pn-parts">
-              <li>OpenAI and Anthropic APIs</li>
-              <li>Virtual keys, model rules</li>
-              <li>Tool calls in responses</li>
-            </ul>
-          </div>
-          <div class="pn-group pn-tool">
-            <p class="pn-h">Tool plane</p>
-            <ul class="pn-parts">
-              <li>MCP over stdio and HTTP</li>
-              <li>Registry and tool pins</li>
-              <li>Side-effect operations</li>
-            </ul>
-          </div>
-        </div>
-        <div class="pn-links into" aria-hidden="true"><i></i><i></i></div>
-        <div class="pn-group pn-gate">
-          <p class="pn-h">Decision pipeline <span>code decides, never a model</span></p>
-        </div>
-        <div class="pn-links one path" aria-hidden="true"><i></i></div>
-        <div class="pn-group">
+        <div class="layer"><div class="slabs" aria-hidden="true"><i class="slab"></i></div><div class="layer-t"><p class="pn-h">Agents and apps</p></div></div>
+        <div class="layer two"><div class="slabs" aria-hidden="true"><i class="slab"></i><i class="slab"></i></div><div class="layer-t">
+          <p class="pn-h">LLM plane</p>
+          <ul class="pn-parts">
+            <li>OpenAI and Anthropic APIs</li>
+            <li>Virtual keys, model rules</li>
+            <li>Tool calls in responses</li>
+          </ul>
+          <p class="pn-h">Tool plane</p>
+          <ul class="pn-parts">
+            <li>MCP over stdio and HTTP</li>
+            <li>Registry and tool pins</li>
+            <li>Side-effect operations</li>
+          </ul>
+        </div></div>
+        <div class="layer gate"><div class="slabs" aria-hidden="true"><i class="slab"></i></div><div class="layer-t"><p class="pn-h">Decision pipeline <span>code decides, never a model</span></p></div></div>
+        <div class="layer"><div class="slabs" aria-hidden="true"><i class="slab"></i></div><div class="layer-t">
           <p class="pn-h">Shared core</p>
-          <ul class="pn-parts two">
+          <ul class="pn-parts">
             <li>Identity and sessions</li>
             <li>Contracts and Cedar policy</li>
             <li>Budgets and loop limits</li>
             <li>Vault and masking</li>
           </ul>
-        </div>
-        <div class="pn-links one path" aria-hidden="true"><i></i></div>
-        <div class="pn-group pn-ledger">
-          <p class="pn-h">Evidence ledger <span>signed, hash-chained</span></p>
-        </div>
+        </div></div>
+        <div class="layer ledger"><div class="slabs" aria-hidden="true"><i class="slab"></i></div><div class="layer-t"><p class="pn-h">Evidence ledger <span>signed, hash-chained</span></p></div></div>
       </figure>
       <ol class="jobs">
         <li><code class="job-v"><i class="no">✕ deny</i> scope_mismatch</code><h3>Stop bad actions</h3><p>An injected email to a stranger is refused. A $240 refund waits for a human.</p></li>
@@ -416,7 +404,7 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
   .ascii .cur { display: inline-block; width: .55em; height: 1.05em; background: var(--text-3); vertical-align: -.18em; }
   @keyframes af { 0% { opacity: 1; } 25%, 100% { opacity: 0; } }
 
-  @media (prefers-reduced-motion: reduce) { .ascii .af { animation: none !important; } .ascii .af:last-child { opacity: 1; } .flow .sweep { animation: none; } .stack, .plate, .plate-hov { transition: none; } .plate-bob, .stack-sway, .job-art * { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .ascii .af { animation: none !important; } .ascii .af:last-child { opacity: 1; } .flow .sweep, .flow .breath, .flow .ring { animation: none; } .stack, .plate, .plate-hov { transition: none; } .plate-bob, .stack-sway, .job-art * { animation: none !important; } }
 
   /* ---------- hero: centred copy over the flow simulation ---------- */
   .hero { --signal: var(--accent); padding-top: clamp(34px, 5vh, 65px); }
@@ -433,8 +421,19 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
   #art { display: block; width: 100%; overflow: visible; }
   #art .label { font: 13px var(--mono); fill: var(--text-2); text-anchor: middle; }
   #art .label text:nth-child(2) { display: none; }
-  .flow .sweep { animation: flow 3.6s linear infinite; stroke-dasharray: 42 950; stroke-width: 1.5; }
-  @keyframes flow { to { stroke-dashoffset: -992; } }
+  /* The flow lines. Every line carries a streak of its own length and speed
+     (--l, --d) and some carry a bright dot; the bundle breathes slowly. Where
+     the call is stopped the far side goes grey and still. */
+  .flow .sweep { stroke-dasharray: var(--l) 110; stroke-dashoffset: var(--l); stroke-width: 1.5; stroke-linecap: round; animation: flow var(--d) linear infinite; }
+  .flow .sweep.dot { stroke-width: 3.4; stroke-dasharray: .01 110; }
+  @keyframes flow { to { stroke-dashoffset: -100; } }
+  .flow .breath { transform-origin: 0 160px; animation: breath 7s ease-in-out infinite; }
+  .flow .breath.b { animation-delay: -3.5s; }
+  @keyframes breath { 0%, 100% { transform: scaleY(.9); } 50% { transform: scaleY(1.07); } }
+  .flow .ring { fill: none; stroke: var(--signal); transform-box: fill-box; transform-origin: center; opacity: 0; animation: ring 2.6s ease-out infinite; }
+  .flow .ring.out { animation-delay: 1.3s; } .flow:not(.pass) .ring.out { animation: none; }
+  @keyframes ring { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.75); opacity: 0; } }
+  .sim-paused .breath, .sim-paused .ring { animation-play-state: paused; }
   .sim-paused .sweep { animation-play-state: paused; opacity: 0; }
   /* The plates: real 3D. #plates sits over the middle of the drawing and is
      sized in cqw so it scales with the figure. --px/--py is the pointer over
@@ -686,36 +685,46 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
      */
   .planes-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: stretch; }
   .planes-fig { margin: 0; font: 400 12.5px/1.45 var(--mono); color: var(--text-2); }
-  /* Colour carries the reading order: each plane has its own muted hue, both
-     feed the green decision pipeline, and the green path runs on through the
-     neutral core to the ledger. Hierarchy comes from surfaces, not outlines. */
-  .planes-fig { --go: color-mix(in srgb, var(--accent) 55%, transparent); }
-  .pn-node, .pn-group { border: 1px solid var(--line); border-radius: 4px; padding: 15px 14px; transition: border-color 150ms ease; }
-  .pn-node { text-align: center; color: var(--text-3); }
-  .pn-group { background: var(--surface); }
-  .pn-group:hover, .pn-parts li:hover { border-color: var(--text-4); }
-  .pn-gate, .pn-gate:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 11%, var(--bg)); padding: 20px 14px; }
-  .pn-gate .pn-h { font-size: 12.5px; }
-  .planes-fig { display: flex; flex-direction: column; }
-  .pn-links { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1 0 34px; }
-  .pn-group { flex: 0 1 auto; }
-  .pn-links.one { grid-template-columns: 1fr; }
-  .pn-links i { position: relative; width: 1px; background: var(--text-4); justify-self: center; }
-  .pn-links.into i { background: var(--go); }
-  .pn-links.path i { background: var(--go); }
-  .pn-links.into i::after, .pn-links.path i::after { content: ''; position: absolute; left: -2px; top: -3px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: pn-dot 3.2s linear infinite; }
-  .pn-links.into i + i::after { animation-delay: -1.6s; } .pn-links.path i::after { animation-delay: -.8s; }
-  @keyframes pn-dot { 0% { top: -3px; opacity: 0; } 20%, 80% { opacity: 1; } 100% { top: calc(100% - 2px); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .pn-links i::after { display: none; } }
-  .pn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
-  .pn-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; margin-bottom: 10px; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); }
+  /* The architecture as a stack of slabs seen from above at an angle. A call
+     (the falling light) passes through every layer, top to bottom; each layer
+     brightens as it is reached and lifts when hovered. The slabs are drawn
+     with CSS 3D; their thickness layers are added by home-sim.js. */
+  .planes-fig { --slab: 138px; --col: 232px; position: relative; display: grid; align-content: space-between; gap: 6px; }
+  .layer { display: grid; grid-template-columns: var(--col) minmax(0, 1fr); align-items: center; gap: 22px; }
+  .slabs { position: relative; z-index: 1; display: flex; justify-content: center; align-items: center; height: calc(var(--slab) * .82); }
+  .slab { position: relative; flex: none; width: var(--slab); height: var(--slab); border-radius: 15%; transform-style: preserve-3d; transform: rotateX(57deg) rotateZ(45deg) translateZ(var(--lift, 0px)); transition: transform .45s cubic-bezier(.2, .9, .25, 1.2);
+    border: 1px solid rgba(255, 255, 255, .2); border-right-color: rgba(255, 255, 255, .06); border-bottom-color: rgba(255, 255, 255, .06);
+    background: linear-gradient(135deg, rgba(255, 255, 255, .16), transparent 30%, rgba(255, 255, 255, .05) 52%, transparent 60%), repeating-linear-gradient(90deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 3px), linear-gradient(135deg, #2c312f, #141716 50%, #0b0d0c);
+  }
+  /* a wash of light on the face (a filter here would flatten the slab) */
+  .slab::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #fff; opacity: 0; transform: translateZ(.5px); animation: reach 6s ease-in-out infinite; animation-delay: calc(var(--n) * 1.1s); }
+  .slab i { position: absolute; inset: -1px; border-radius: inherit; transform: translateZ(calc(var(--z) * -2px - 2px)); background: linear-gradient(135deg, #a9b4af, #4a5451 45%, #262c2a); }
+  .slab i:last-child { box-shadow: 14px 14px 26px rgba(0, 0, 0, .7); }
+  .slab svg { position: absolute; inset: 24%; width: 52%; height: 52%; fill: #06200f; transform: rotate(-45deg); }
+  .layer.two { --slab: 92px; } .layer.two .slab { margin: 0 14px; }
+  .layer.gate .slab { border-color: color-mix(in srgb, var(--accent) 70%, #fff); background: linear-gradient(135deg, rgba(255, 255, 255, .45), transparent 34%, rgba(255, 255, 255, .14) 52%, transparent 60%), linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #000)); }
+  .layer.gate .slab i { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 80%, #fff), color-mix(in srgb, var(--accent) 45%, #000) 40%, color-mix(in srgb, var(--accent) 25%, #000)); }
+  .layer.gate .slab i:last-child { box-shadow: 14px 14px 26px rgba(0, 0, 0, .7), 0 0 44px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .layer:hover .slab { --lift: 16px; } .layer:hover .slab::after { animation: none; opacity: .1; }
+  .layer:nth-child(1) { --n: 0; } .layer:nth-child(2) { --n: 1; } .layer:nth-child(3) { --n: 2; } .layer:nth-child(4) { --n: 3; } .layer:nth-child(5) { --n: 4; }
+  @keyframes reach { 0%, 22%, 100% { opacity: 0; } 8% { opacity: .16; } }
+  /* the path of a call, and the light that falls along it */
+  .planes-fig::before { content: ''; position: absolute; left: calc(var(--col) / 2); top: 6%; bottom: 6%; width: 1px; background: linear-gradient(var(--text-4), color-mix(in srgb, var(--accent) 60%, transparent) 45%, color-mix(in srgb, var(--accent) 60%, transparent)); }
+  .planes-fig::after { content: ''; position: absolute; left: calc(var(--col) / 2 - 3px); top: 4%; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px 3px color-mix(in srgb, var(--accent) 60%, transparent); animation: fall 6s linear infinite; }
+  @keyframes fall { 0% { top: 4%; opacity: 0; } 4%, 86% { opacity: 1; } 92%, 100% { top: 94%; opacity: 0; } }
+  .layer-t { animation: reach-t 6s ease-in-out infinite; animation-delay: calc(var(--n) * 1.1s); }
+  @keyframes reach-t { 0%, 30%, 100% { opacity: .72; } 8%, 18% { opacity: 1; } }
+  .layer:hover .layer-t { animation: none; opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .slab::after, .layer-t, .planes-fig::after { animation: none; } .layer-t { opacity: 1; } .planes-fig::after { display: none; } }
+  .pn-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; margin-bottom: 8px; font-size: 11.5px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); }
   .pn-h span { font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--text-3); }
-  .pn-gate .pn-h span, .pn-ledger .pn-h span { color: var(--accent); }
-  .pn-ledger .pn-h span::before { content: '\2713\00a0'; }
+  .layer.gate .pn-h { color: var(--accent); } .layer.gate .pn-h span, .layer.ledger .pn-h span { color: var(--accent); }
+  .layer.ledger .pn-h span::before { content: '\2713\00a0'; }
   .pn-h:last-child { margin-bottom: 0; }
-  .pn-parts { list-style: none; display: grid; gap: 6px; }
-  .pn-parts.two { grid-template-columns: 1fr 1fr; }
-  .pn-parts li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface-2); color: var(--text); transition: border-color 150ms ease; }
+  .pn-parts { list-style: none; font-size: 12px; line-height: 1.6; color: var(--text-3); }
+  .pn-parts + .pn-h { margin-top: 12px; }
+  .pn-parts li { display: inline; transition: color 150ms ease; } .pn-parts li:hover { color: var(--text); }
+  .pn-parts li:not(:last-child)::after { content: '\00a0\00b7 '; color: var(--text-4); }
   .jobs { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-content: stretch; }
   .jobs li { display: flex; flex-direction: column; padding: 14px 16px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
   .jobs li:first-child { grid-column: 1 / -1; }
@@ -803,8 +812,6 @@ $ <i class="cur"></i></code></div><h3>No record</h3><p>Something went wrong, and
     .closer { padding: 100px 0 90px; }
   }
   @media (max-width: 520px) {
-    .pn-pair, .pn-parts.two { grid-template-columns: 1fr; }
-    .pn-links { grid-template-columns: 1fr; }
-    .pn-links i + i { display: none; }
+    .planes-fig { --slab: 84px; --col: 128px; gap: 18px; } .layer { gap: 14px; } .layer.two { --slab: 56px; } .layer.two .slab { margin: 0 3px; }
   }
 </style>
