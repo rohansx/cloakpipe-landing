@@ -14,10 +14,21 @@ if (el('art')) {
   // from any angle. The stack turns with the pointer; see the page's CSS.
   const STAGES = ['Contract', 'Arguments', 'Approval', 'Side effects', 'Ledger']; // front to back, the way a call travels
   const LAYERS = 9;
+  // one line icon per check, drawn on its plate and beside its name
+  const ICON = (d) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const ICONS = [
+    'M7 3h8l4 4v14H7z M15 3v4h4 M10 12h6 M10 16h6', // contract: a document
+    'M4 7h10 M18 7h2 M4 17h2 M10 17h10 M16 5v4 M8 15v4', // arguments: sliders
+    'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-4 3.5-6 8-6 M15 18l2.5 2.5L22 16', // approval: a person and a tick
+    'M4 12a8 8 0 0 1 14-5l2 2 M20 4v5h-5 M20 12a8 8 0 0 1-14 5l-2-2 M4 20v-5h5', // side effects: a repeat
+    'M4 6l1.5 1.5L8 5 M11 6h9 M4 12l1.5 1.5L8 11 M11 12h9 M4 18l1.5 1.5L8 17 M11 18h9', // ledger: a ticked list
+  ];
   // the CloakPipe mark, as in the nav bar (public/brand/cloakpipe-logo.svg)
   const MARK = '<svg class="plate-mark" viewBox="0 0 82 60" aria-hidden="true"><path d="M29 20 L10 20 L0 30 L0 50 L10 60 L37 60 L47 50 L47 33 L35 33 L35 45 L32 48 L15 48 L12 45 L12 35 L15 32 L29 32 Z"/><path d="M53 40 L72 40 L82 30 L82 10 L72 0 L45 0 L35 10 L35 27 L47 27 L47 15 L50 12 L67 12 L70 15 L70 25 L67 28 L53 28 Z"/></svg>';
   el('plates').innerHTML = '<i class="stack-floor"></i><div class="stack-sway"><div class="stack">' + repeat(5, (p) =>
-    `<div class="plate" data-p="${p}" style="--k:${2 - p}"><div class="plate-hov"><div class="plate-bob" style="animation-delay:${-p * 0.9}s">${repeat(LAYERS, (k) => `<i class="plate-edge" style="--z:${k}"></i>`)}<div class="plate-face">${p ? '<i class="plate-lines"></i>' : MARK}</div></div></div><i class="plate-hit"></i></div>`) + '</div></div>';
+    `<div class="plate" data-p="${p}" style="--k:${2 - p}"><div class="plate-hov"><div class="plate-bob" style="animation-delay:${-p * 0.9}s">${repeat(LAYERS, (k) => `<i class="plate-edge" style="--z:${k}"></i>`)}<div class="plate-face">${p ? ICON(ICONS[p]) : MARK}</div></div></div><i class="plate-hit"></i></div>`) + '</div></div>';
+  // the five checks by name, always visible above the stack, in the order a call meets them
+  el('checks').innerHTML = STAGES.map((n, i) => `<li>${ICON(ICONS[i])}${n}</li>`).join('');
   // pointer parallax across the stack, and the name of the plate under the pointer
   const stack = el('plates'), fig = el('demo');
   fig.addEventListener('pointermove', (e) => {
@@ -27,8 +38,9 @@ if (el('art')) {
   });
   fig.addEventListener('pointerleave', () => { stack.style.setProperty('--px', 0); stack.style.setProperty('--py', 0); });
   stack.querySelectorAll('.plate').forEach((g) => {
-    g.addEventListener('pointerenter', () => { el('plate-name').textContent = STAGES[g.dataset.p]; el('plate-name').classList.add('on'); });
-    g.addEventListener('pointerleave', () => el('plate-name').classList.remove('on'));
+    const name = () => el('checks').children[g.dataset.p];
+    g.addEventListener('pointerenter', () => name().classList.add('on'));
+    g.addEventListener('pointerleave', () => name().classList.remove('on'));
   });
 
   let mode = 0, amount = 240, answer = '', info, on = true, view = 0;
@@ -56,6 +68,7 @@ if (el('art')) {
     hero.classList.toggle('gate-off', !on);
     const decided = !on ? -1 : retry ? 3 : mode === 2 && !blocked ? 2 : 1;
     stack.querySelectorAll('.plate').forEach((g) => g.classList.toggle('lit', Number(g.dataset.p) === decided));
+    [...el('checks').children].forEach((li, i) => li.classList.toggle('lit', i === decided));
     el('switch').textContent = on ? 'Gate on' : 'Gate off';
     el('switch').setAttribute('aria-checked', on);
     hero.style.setProperty('--signal', invalid ? RED : !on ? GREY : pass ? GREEN : held || retry ? AMBER : RED);
@@ -179,6 +192,14 @@ art('pins', repeat(3, (i) => `${floor(i * 98 + 62, 142, 34)}<g transform="transl
 
 // The architecture slabs get their thickness here: six layers under each face,
 // and the CloakPipe mark on the decision layer.
-document.querySelectorAll('.planes-fig .slab').forEach((slab) => {
-  slab.innerHTML = repeat(6, (z) => `<i style="--z:${z}"></i>`) + (slab.closest('.gate') ? '<svg viewBox="0 0 82 60"><path d="M29 20 L10 20 L0 30 L0 50 L10 60 L37 60 L47 50 L47 33 L35 33 L35 45 L32 48 L15 48 L12 45 L12 35 L15 32 L29 32 Z"/><path d="M53 40 L72 40 L82 30 L82 10 L72 0 L45 0 L35 10 L35 27 L47 27 L47 15 L50 12 L67 12 L70 15 L70 25 L67 28 L53 28 Z"/></svg>' : '');
+const SLAB_ICONS = [
+  'M5 9h14v10H5z M12 9V5 M9 13v2 M15 13v2', // agents and apps
+  'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', // LLM plane: a model
+  'M9 3v5 M15 3v5 M6 8h12v3a6 6 0 0 1-12 0z M12 17v4', // tool plane: a plug
+  '', // decision pipeline carries the CloakPipe mark
+  'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4', // shared core: a shield
+  'M4 6l1.5 1.5L8 5 M11 6h9 M4 12l1.5 1.5L8 11 M11 12h9 M4 18l1.5 1.5L8 17 M11 18h9', // evidence ledger
+];
+document.querySelectorAll('.planes-fig .slab').forEach((slab, n) => {
+  slab.innerHTML = repeat(6, (z) => `<i style="--z:${z}"></i>`) + (slab.closest('.gate') ? '<svg viewBox="0 0 82 60"><path d="M29 20 L10 20 L0 30 L0 50 L10 60 L37 60 L47 50 L47 33 L35 33 L35 45 L32 48 L15 48 L12 45 L12 35 L15 32 L29 32 Z"/><path d="M53 40 L72 40 L82 30 L82 10 L72 0 L45 0 L35 10 L35 27 L47 27 L47 15 L50 12 L67 12 L70 15 L70 25 L67 28 L53 28 Z"/></svg>' : `<svg class="ic" viewBox="0 0 24 24"><path d="${SLAB_ICONS[n]}"/></svg>`);
 });
