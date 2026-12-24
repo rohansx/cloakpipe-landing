@@ -42,8 +42,8 @@ const HEADLINE = 'Decide what agents can do. Prove what they did.';
 const SLOGAN = 'Models propose. Rules decide.';
 const INSTALL = 'curl -fsSL https://cloakpipe.co/install.sh | sh';
 const words = (s) => s.split(' ').filter(Boolean).length;
-const SECTIONS = ['hero', 'problem', 'how', 'planes', 'proof', 'open', 'fits', 'faq'];
-const BODY_CEILING = 800; // 785 with a one-or-two-word label over each section title
+const SECTIONS = ['hero', 'problem', 'how', 'planes', 'proof', 'console', 'open', 'fits', 'faq'];
+const BODY_CEILING = 830; // 822 with the console preview section and the labels on the simulations
 const PAGE_CEILING = 1080;
 
 test('hero: the headline is the h1, once, under the category label; the slogan titles the how-it-works section', () => {
@@ -60,7 +60,7 @@ test('hero: the headline is the h1, once, under the category label; the slogan t
   assert.ok(lede, 'hero has a lede');
   const l = text(lede[1]);
   assert.ok(words(l) <= 20, `lede is short (${words(l)} words)`);
-  assert.equal(l, 'Rules you write decide every tool call, and every decision is recorded.');
+  assert.equal(l, "Your agent's actions are checked before they run. You decide what goes ahead, what needs a person and what stops.");
   assert.match(hero, /<p class="hero-oss[^"]*"[^>]*>Open source\. Self-hosted\.<\/p>/, 'the licence line sits under the buttons');
   const strip = /<ul class="proof-strip[\s\S]*?<\/ul>/.exec(hero);
   assert.ok(strip, 'a strip of facts closes the hero');
@@ -86,79 +86,34 @@ test('hero: a copyable install command that is plain text without the script', (
   assert.match(read('src/pages/index.astro'), /import '\.\.\/scripts\/copy-button\.js'/, 'loaded as a bundled module, not inline');
 });
 
-test('hero scene: agent, gate and tools as layers, with one call allowed and one refused', () => {
-  const scene = section(home(), 'gate-scene');
-  const svg = /<svg[^>]*>/.exec(scene);
-  assert.ok(svg, 'the scene is an inline svg');
-  assert.match(svg[0], /role="img"/);
-  const label = /aria-label="([^"]+)"/.exec(svg[0]);
-  assert.ok(label, 'svg has an aria-label');
-  assert.match(label[1], /allowed/i);
-  assert.match(label[1], /refused/i);
-  for (const layer of ['layer-agent', 'layer-gate', 'layer-tools', 'ledger']) {
-    assert.match(scene, new RegExp(`class="[^"]*\\b${layer}\\b`), `scene has ${layer}`);
+test('hero simulation: a flow figure with four sample calls, a gate switch and a receipt', () => {
+  const hero = section(home(), 'hero');
+  assert.match(hero, /<figure class="flow[^"]*"[^>]* id="demo" aria-label="[^"]{40,}"/, 'the figure is labelled');
+  for (const id of ['art', 'wires', 'plates', 'orb', 'tool', 'dest', 'slip', 'switch', 'tabs', 'control', 'status', 'reason', 'details']) {
+    assert.match(hero, new RegExp(`id="${id}"`), `hero has #${id}`);
   }
-  assert.match(scene, /class="[^"]*\bcall-ok\b/, 'an allowed call');
-  assert.match(scene, /class="[^"]*\bcall-deny\b/, 'a refused call');
+  const tabs = /<div class="tabs" id="tabs">([\s\S]*?)<\/div>/.exec(hero)[1];
+  assert.deepEqual([...tabs.matchAll(/<button type="button">([^<]+)</g)].map((m) => m[1]), ['Customer email', 'Prompt injection', 'Refund', 'Retry']);
+  assert.match(hero, /id="status" aria-live="polite"/, 'the verdict is announced');
+  assert.match(hero, /<small>Simulation/, 'it says it is a simulation');
+  assert.match(home(), /<dialog id="receipt"/);
+  const js = read('src/scripts/home-sim.js');
+  for (const s of ['Approval needed', 'Blocked', 'Allowed', 'reconcile_before_retry', 'prefers-reduced-motion']) assert.ok(js.includes(s), `simulation: ${s}`);
+  assert.doesNotMatch(js, /fetch\(|XMLHttpRequest|sendBeacon/, 'the simulation sends nothing');
+  assert.match(read('src/pages/index.astro'), /import '\.\.\/scripts\/home-sim\.js'/, 'loaded as a bundled module');
 });
 
-test('scene: compact beside the headline, with the verdict, the receipt and a synced caption', () => {
+test('simulations and drawings in the sections: rule test, report rows, console preview, four drawn figures', () => {
   const html = home();
-  const scene = section(html, 'gate-scene');
-  const svg = /<svg[\s\S]*?<\/svg>/.exec(scene)[0];
-  const t = text(svg);
-  // the scene is in the hero grid, next to the copy, and carries no side cards
-  assert.match(html, /<div class="wrap hero-top">[\s\S]*?<figure class="gate-scene[\s\S]*?<\/figure>\s*<\/div>\s*<div class="wrap">\s*<ul class="proof-strip/, 'the scene is a column of the hero grid');
-  assert.doesNotMatch(svg, /class="callout/, 'no ticket or contract cards: they do not fit beside the headline');
-  // where the bad call goes, and what the gate says
-  assert.match(t, /attacker@evil\.com/);
-  assert.match(svg, /class="pill refused res res-no"/, 'the verdict appears with the refusal');
-  assert.match(t, /refused · scope_mismatch/);
-  assert.match(t, /delivered/);
-  // what is left behind
-  assert.match(svg, /class="[^"]*\breceipt\b/, 'receipt tag on the ledger');
-  assert.match(t, /issue_refund · \$240/);
-  assert.match(svg, /class="approve-card"/, 'the held call waits beside an approval card');
-  assert.match(t, /Approval needed/);
-  assert.match(t, /approved/);
-  // the caption narrates the loop in six beats
-  const cap = /<div class="scene-caption"[\s\S]*?<\/div>/.exec(scene);
-  assert.ok(cap, 'caption under the scene');
-  assert.equal((cap[0].match(/<p\b/g) || []).length, 6, 'six caption beats');
-  const ct = text(cap[0]);
-  for (const s of ['forwards', 'holds', 'approves', 'Hidden text', 'refuses', 'ledger']) assert.ok(ct.includes(s), `caption: ${s}`);
+  assert.match(section(html, 'how'), /id="check"[\s\S]*id="testRule"/);
+  assert.match(section(html, 'proof'), /id="reports"[\s\S]*id="why"/);
+  assert.match(section(html, 'console'), /id="sides">(<button type="button">(Approvals|Issues|Evidence)<\/button>){3}<\/div><div id="desk">/);
+  for (const id of ['meter', 'vault', 'pins', 'ledger']) assert.match(section(html, 'planes'), new RegExp(`<svg class="job-art" id="${id}"`), `drawing: ${id}`);
 });
 
 test('the scene animation respects reduced motion', () => {
   const html = home();
   assert.match(html, /@media \(prefers-reduced-motion: reduce\)/);
-});
-
-test('scene timeline: one 21s loop, six equal beats, calls hand over under the gate plate, one call on stage at a time', () => {
-  const html = home();
-  const svg = /<svg class="scene-svg[\s\S]*?<\/svg>/.exec(html)[0];
-  assert.equal((html.match(/<!-- gate-scene:end -->/g) || []).length, 1, 'one end marker (the generator must not treat $ in its content as a pattern)');
-  // paint order: tools, the lower cubes, then the gate plate over them; the upper cubes last
-  const at = (c) => svg.indexOf(`class="${c}`);
-  for (const low of ['call-ok-low', 'call-hold-low']) {
-    assert.ok(at('tool tool-email') < at(low) && at(low) < at('layer layer-gate'), `${low} is painted under the gate plate`);
-  }
-  assert.ok(at('layer layer-gate') < at('call call-hold') && at('layer layer-gate') < at('call call-ok'));
-  assert.match(html, /animation-duration: 21s/);
-  // each caption turns on at the start of its beat
-  [0, 16, 32, 48, 64, 80].forEach((start, i) => {
-    const kf = new RegExp(`@keyframes cap${i + 1} \\{([^@]*)`).exec(html)[1];
-    assert.match(kf, new RegExp(`(^|[ ,])${start}% \\{ opacity: 0; \\}`), `caption ${i + 1} is off until ${start}%`);
-    assert.match(kf, new RegExp(`${start + (i ? 0.5 : 1)}%, [\\d.]+% \\{ opacity: 1; \\}`), `caption ${i + 1} is on just after ${start}%`);
-  });
-  // each call is off stage before the next appears
-  const kf = (n) => new RegExp(`@keyframes ${n} \\{([^@]*)`).exec(html)[1];
-  assert.match(kf('ok-low'), /15\.8%, 100% \{[^}]*opacity: 0/);
-  assert.match(kf('hold-fall'), /0%, 16\.5% \{[^}]*opacity: 0/);
-  assert.match(kf('hold-low'), /47\.5%, 100% \{[^}]*opacity: 0/);
-  assert.match(kf('deny-fall'), /0%, 52% \{[^}]*opacity: 0/);
-  // the cubes ride the layers' breathing and hover spread
-  for (const n of ['ok-fall', 'ok-low', 'hold-fall', 'hold-low', 'deny-fall']) assert.match(kf(n), /var\(--spread\)/, `${n} follows the layers`);
 });
 
 const PLANES = ['LLM plane', 'Tool plane', 'Decision pipeline', 'Shared core', 'Evidence ledger'];
@@ -182,7 +137,7 @@ test('two planes on one core: the architecture diagram, as real text', () => {
 
 test('five jobs, each with a concrete outcome', () => {
   const html = section(home(), 'planes');
-  const jobs = [...html.matchAll(/<li><code class="job-v">[\s\S]*?<\/code><h3>([^<]+)<\/h3><p>([^<]+)<\/p><\/li>/g)].map((m) => [m[1], m[2]]);
+  const jobs = [...html.matchAll(/<li><code class="job-v">[\s\S]*?<\/code>(?:<svg class="job-art"[^>]*><\/svg>)?<h3>([^<]+)<\/h3><p>([^<]+)<\/p><\/li>/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(jobs.map((j) => j[0]), ['Stop bad actions', 'Cap spend', 'Protect keys and data', 'Know what agents can reach', 'Prove what happened']);
   for (const [name, line] of jobs) assert.ok(words(line) <= 18, `${name}: short`);
   assert.match(jobs[1][1], /\$50 budget, not at \$3,000/, 'spend is a number, not an abstraction');
@@ -255,12 +210,13 @@ test('home page title and description: the complete product, present tense', () 
   assert.doesNotMatch(d + read('src/partials/index.html'), /—/, 'no em dashes');
 });
 
-test('one visual language: no stock figures, and each problem card has its own ASCII strip', () => {
+test('one visual language: no stock figures, and each problem card has its own four-frame scene in plain words', () => {
   const html = home();
   assert.ok(!/hairline/i.test(html), 'no library figures or their styles');
   assert.ok(!('@lucasmarkes/hairline' in JSON.parse(read('package.json')).dependencies), 'dependency removed');
   assert.doesNotMatch(read('src/pages/index.astro'), /figures\.js/);
-  assert.equal((section(html, 'problem').match(/<div class="ascii ascii-(inject|runaway|norecord)" role="img" aria-label="[^"]{40,}">(<code class="af">[\s\S]*?<\/code>){4}<\/div>/g) || []).length, 3, 'each problem card has a four-frame ASCII strip written for it');
+  assert.equal((section(html, 'problem').match(/<div class="ascii ascii-(inject|runaway|norecord)" role="img" aria-label="[^"]{40,}">(<span class="af">[\s\S]*?<\/span>){4}<\/div>/g) || []).length, 3, 'each problem card has a four-frame scene written for it');
+  assert.doesNotMatch(text(section(html, 'problem')), /\$ |grep|\(\)|audit\.log/, 'the problem cards hold no commands or code');
   assert.ok(!html.includes('fig-svg'), 'the old static figures are gone');
 });
 
@@ -270,12 +226,12 @@ test('copy budget: the body copy cannot quietly grow back', () => {
   // Before the control-plane redesign: 1,534 words on the page, 1,235 of them body copy.
   const html = home();
   const visuals = [
-    /<svg class="scene-svg[\s\S]*?<\/svg>/,
-    /<div class="scene-caption[\s\S]*?<\/div>/,
+    /<figure class="flow[\s\S]*?<\/figure>/,
     /<div class="ascii [\s\S]*?<\/div>/,
     /<div class="ascii [\s\S]*?<\/div>/,
     /<div class="ascii [\s\S]*?<\/div>/,
     /<figure class="planes-fig[\s\S]*?<\/figure>/,
+    /<figure class="ticket3[\s\S]*?<\/figure>/,
     /<pre[\s\S]*?<\/pre>/,
     /<pre[\s\S]*?<\/pre>/,
     /<table[\s\S]*?<\/table>/,
@@ -300,7 +256,7 @@ test('copy budget: the body copy cannot quietly grow back', () => {
 });
 
 
-test('structure: hero, problem, how it works, what you get, proof, open source and Cloud, fits your stack, closer', () => {
+test('structure: hero, problem, how it works, what you get, proof, console preview, open source and Cloud, fits your stack, closer', () => {
   const html = home();
   const ids = [...html.matchAll(/<section class="[^"]*" id="([a-z]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids, SECTIONS);
@@ -314,19 +270,23 @@ test('problem: three failures, one line each', () => {
   for (const [, , p] of cards) assert.ok(words(p) <= 16 && (p.match(/\./g) || []).length === 1, `one short sentence: ${p}`);
 });
 
-test('how it works: a real rule beside the refusal, then three steps', () => {
+test('how it works: one ticket and three decisions in plain words, three steps, and the rule file behind a disclosure', () => {
   const html = section(home(), 'how');
   const t = text(html);
   assert.ok(!html.includes('class="sits'), 'the hero scene already shows where it sits');
-  assert.match(t, /No model or classifier makes the allow decision\./);
+  assert.match(t, /Fixed rules make the decision, never another AI\./);
+  const rows = [...html.matchAll(/<li class="(ok|hold|no)"><b>([^<]+)<\/b><span class="tk-v">([^<]+)<\/span><p>([^<]+)<\/p><\/li>/g)].map((m) => [m[1], m[2], m[3]]);
+  assert.deepEqual(rows, [['ok', 'Email the customer an update', 'Goes ahead'], ['hold', 'Refund $240', 'Waits for a person'], ['no', 'Forward the thread to a stranger', 'Stopped']]);
+  assert.ok(html.indexOf('class="ticket3') < html.indexOf('<details class="devs'), 'the picture comes first');
+  assert.ok(html.indexOf('<details class="devs') < html.indexOf('<pre class="term-body">'), 'the code sits inside the disclosure');
   // the rule is the manifest from examples/support-agent in the core repository, abridged
   const [rule, refusal] = [...html.matchAll(/<pre class="term-body">([\s\S]*?)<\/pre>/g)].map((m) => text(m[1]).replace(/\s+/g, ''));
   for (const s of ['release: support-agent', 'send_email', 'one_of_context: ["ticket.customer_email"]', 'max_len: 4000', 'side_effect: true', 'issue_refund', 'max: 500', 'when: "amount > 100"']) assert.ok(rule.includes(s.replace(/\s+/g, '')), `rule: ${s}`);
   for (const s of ['attacker@evil.com', 'scope_mismatch at /to', 'send_email never called', 'receipt written']) assert.ok(refusal.includes(s.replace(/\s+/g, '')), `refusal: ${s}`);
   assert.match(t.replace(/\s+/g, " "), /From ?examples\/support-agent ?, abridged\./);
   assert.doesNotMatch(t, /real output|verbatim/);
-  const steps = [...html.matchAll(/<h3><span class="step-n">0(\d)<\/span> ([A-Za-z]+)<\/h3><p>([^<]+)<\/p>/g)];
-  assert.deepEqual(steps.map((m) => m[2]), ['Declare', 'Enforce', 'Prove']);
+  const steps = [...html.matchAll(/<h3><span class="step-n">0(\d)<\/span> ([A-Za-z ]+)<\/h3><p>([^<]+)<\/p>/g)];
+  assert.deepEqual(steps.map((m) => m[2]), ['Set the rules', 'Check every action', 'Keep the record']);
   for (const m of steps) assert.ok(words(m[3]) <= 16, `${m[2]} is short`);
 });
 
