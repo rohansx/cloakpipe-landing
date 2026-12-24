@@ -89,7 +89,7 @@ test('hero: a copyable install command that is plain text without the script', (
 test('hero simulation: a flow figure with four sample calls, a gate switch and a receipt', () => {
   const hero = section(home(), 'hero');
   assert.match(hero, /<figure class="flow[^"]*"[^>]* id="demo" aria-label="[^"]{40,}"/, 'the figure is labelled');
-  for (const id of ['art', 'wires', 'plates', 'orb', 'tool', 'dest', 'slip', 'switch', 'motion', 'tabs', 'control', 'status', 'reason', 'details']) {
+  for (const id of ['art', 'wires', 'plates', 'orb', 'tool', 'dest', 'slip', 'switch', 'tabs', 'control', 'status', 'reason', 'details']) {
     assert.match(hero, new RegExp(`id="${id}"`), `hero has #${id}`);
   }
   const tabs = /<div class="tabs" id="tabs">([\s\S]*?)<\/div>/.exec(hero)[1];

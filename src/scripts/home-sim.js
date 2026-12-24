@@ -132,10 +132,9 @@ if (el('art')) {
   [...el('tabs').children].forEach((b, i) => { b.onclick = () => choose(i); });
   el('switch').onclick = () => { on = !on; choose(mode); };
   el('details').onclick = el('slip').onclick = () => inspect(on && info.arguments.amount !== 0 && events[0]?.arguments === info.arguments ? events[0] : info);
-  const motion = () => { hero.classList.toggle('sim-paused', paused); const b = el('motion'); b.textContent = paused ? '▶' : '❚❚'; b.title = paused ? 'Play' : 'Pause'; b.setAttribute('aria-label', paused ? 'Play the animation' : 'Pause the animation'); };
-  el('motion').onclick = () => { paused = !paused; motion(); };
+  hero.classList.toggle('sim-paused', paused); // still for people who ask for reduced motion
   el('receipt-close').onclick = () => el('receipt').close();
-  motion(); choose(0);
+  choose(0);
 
   // the rule test under the contract
   if (el('testRule')) {
