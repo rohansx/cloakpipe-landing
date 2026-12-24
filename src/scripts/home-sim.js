@@ -9,11 +9,31 @@ const GREEN = '#78edaa', RED = '#ff8c78', AMBER = '#ffcb79', GREY = '#c2caca';
 
 if (el('art')) {
   el('orb').innerHTML = repeat(8, (i) => `<ellipse rx="9" ry="21" transform="rotate(${22.5 * i})" stroke-width="1.2"/>`);
-  el('plates').innerHTML = repeat(5, (i) => `<g transform="translate(${522 + i * 34} 160) matrix(.71 -.4 0 1 0 0)">
-<rect x="-70" y="-87" width="140" height="174" rx="16" fill="#101613" stroke="url(#edge)" stroke-width="2"/>
-<rect x="-77" y="-90" width="140" height="174" rx="16" fill="${i === 2 ? 'var(--signal)' : 'url(#glass)'}" stroke="${i === 2 ? 'var(--signal)' : 'url(#edge)'}" stroke-width="1.6"/>
-<rect x="-71" y="-84" width="128" height="162" rx="12" fill="none" stroke="#fff" stroke-opacity=".12"/>
-${i < 4 ? repeat(15, (j) => `<path d="M46 ${j * 7 - 49}h7" stroke="${i === 2 ? '#245332' : '#728078'}"/>`) : `<ellipse rx="80" ry="80" fill="url(#light)"/><use href="#mark" transform="translate(-46 -34) scale(2.6)" stroke="var(--signal)" stroke-width="4"/>`}</g>`);
+  // Each plate is a slab: a soft shadow on the floor, an extruded edge, then a
+  // glass face with a sheen, a rim light and shading. Rear plates sit darker.
+  const R = (x, y, extra) => `<rect x="${x}" y="${y}" width="140" height="174" rx="16" ${extra}/>`;
+  el('plates').innerHTML = repeat(5, (i) => {
+    const lit = i === 2, depth = 16;
+    // the slab's side: solid layers from the back face forward, darker than the face, with a lit back rim
+    const edge = repeat(depth, (k) => {
+      const o = depth - k, at = `${-77 + o}`, y = -90 + o * 0.45;
+      return R(at, y, `fill="${lit ? 'var(--signal)' : '#2a3430'}"${k ? '' : ` stroke="${lit ? 'var(--signal)' : '#8b9a92'}" stroke-width="1"`}`) + R(at, y, `fill="#000" opacity="${(lit ? 0.62 : 0.55) - k * 0.022}"`);
+    });
+    return `<g transform="translate(${522 + i * 34} 160)">
+<ellipse cx="14" cy="104" rx="62" ry="9" fill="#000" opacity=".55" filter="url(#soft)"/>
+${lit ? '<ellipse cx="0" cy="0" rx="70" ry="96" fill="var(--signal)" opacity=".28" filter="url(#bloom)"/>' : ''}
+<g transform="matrix(.71 -.4 0 1 0 0)">
+${edge}
+${R(-77, -90, `fill="${lit ? 'var(--signal)' : 'url(#glass)'}"`)}
+${R(-77, -90, 'fill="url(#shade)"')}
+${R(-77, -90, 'fill="url(#sheen)"')}
+${R(-77, -90, `fill="none" stroke="url(#edge)" stroke-width="1.6"`)}
+<rect x="-71" y="-84" width="128" height="162" rx="11" fill="none" stroke="#fff" stroke-opacity="${lit ? 0.35 : 0.1}"/>
+<path d="M-61 -89.2H47" stroke="#fff" stroke-opacity=".75" stroke-width="1.2" stroke-linecap="round"/>
+${i < 4 ? repeat(15, (j) => `<path d="M46 ${j * 7 - 49}h7" stroke="${lit ? '#245332' : '#728078'}"/>`) : `<ellipse rx="80" ry="80" fill="url(#light)"/><use href="#mark" transform="translate(-45 -32.5) scale(2.6)" stroke="#000" stroke-opacity=".55" stroke-width="4"/><use href="#mark" transform="translate(-46 -34) scale(2.6)" stroke="var(--signal)" stroke-width="4" filter="url(#glow)"/>`}
+${i < 4 && !lit ? R(-77, -90, `fill="#000" opacity="${(3 - i) * 0.07}"`) : ''}
+</g></g>`;
+  });
 
   let mode = 0, amount = 240, answer = '', info, on = true, view = 0;
   let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
