@@ -9,42 +9,15 @@ const GREEN = '#78edaa', RED = '#ff8c78', AMBER = '#ffcb79', GREY = '#c2caca';
 
 if (el('art')) {
   el('orb').innerHTML = repeat(8, (i) => `<ellipse rx="9" ry="21" transform="rotate(${22.5 * i})" stroke-width="1.2"/>`);
-  // Five plates, one per check, each its own layer. A plate is a slab (floor
-  // shadow, extruded edge, glass face) inside three nested groups so that the
-  // pointer parallax, the hover lift and the idle float never fight over one
-  // transform. The hit area sits on the still outer group, so a lifted plate
-  // does not slide out from under the pointer and flicker.
-  const STAGES = ['Contract', 'Arguments', 'Approval', 'Side effects', 'Ledger']; // left to right, the way a call travels
-  const R = (x, y, extra) => `<rect x="${x}" y="${y}" width="140" height="174" rx="16" ${extra}/>`;
-  // The plates face the incoming call: the front one is on the left and
-  // carries the mark. Small and close together, like a deck of machined steel.
-  const SKEW = 'matrix(.6 .34 0 .85 0 0)', GAP = 25;
+  // Five plates, one per check, as real 3D slabs (CSS transforms, no library).
+  // Each slab is a run of rounded layers along Z, so its edge has thickness
+  // from any angle. The stack turns with the pointer; see the page's CSS.
+  const STAGES = ['Contract', 'Arguments', 'Approval', 'Side effects', 'Ledger']; // front to back, the way a call travels
+  const LAYERS = 9;
   // the CloakPipe mark, as in the nav bar (public/brand/cloakpipe-logo.svg)
-  const MARK = '<path d="M29 20 L10 20 L0 30 L0 50 L10 60 L37 60 L47 50 L47 33 L35 33 L35 45 L32 48 L15 48 L12 45 L12 35 L15 32 L29 32 Z"/><path d="M53 40 L72 40 L82 30 L82 10 L72 0 L45 0 L35 10 L35 27 L47 27 L47 15 L50 12 L67 12 L70 15 L70 25 L67 28 L53 28 Z"/>';
-  const rivet = (x, y) => `<circle cx="${x}" cy="${y}" r="3.4" fill="url(#rivet)" stroke="#000" stroke-opacity=".55" stroke-width=".6"/>`;
-  el('plates').innerHTML = repeat(5, (i) => { // i = 0 is the rear plate on the right, 4 the front plate on the left
-    const depth = 13, front = i === 4;
-    const edge = (fill, dark) => repeat(depth, (k) => {
-      const o = depth - k, y = -90 + o * 0.45;
-      return R(-77 - o, y, `fill="${fill}"`) + R(-77 - o, y, `fill="#000" opacity="${dark - k * 0.03}"`);
-    });
-    return `<g class="plate" data-p="${4 - i}" style="--k:${2 - i}" transform="translate(${590 + (2 - i) * GAP} 160)">
-<g class="plate-par"><g class="plate-hov"><g class="plate-bob" style="animation-delay:${-i * 0.9}s">
-<ellipse class="plate-floor" cx="-12" cy="92" rx="52" ry="8" fill="#000" opacity=".6" filter="url(#soft)"/>
-<ellipse class="plate-bloom" cx="0" cy="0" rx="60" ry="84" fill="var(--signal)" filter="url(#bloom)"/>
-<g transform="${SKEW}">
-<g>${edge('url(#steel-side)', 0.5)}</g><g class="plate-lit">${edge('var(--signal)', 0.6)}</g>
-${R(-77, -90, 'fill="url(#steel)"')}${R(-77, -90, 'class="plate-lit" fill="var(--signal)"')}
-${R(-77, -90, 'fill="url(#brush)"')}${R(-77, -90, 'fill="url(#shade)"')}${R(-77, -90, 'fill="url(#sheen)"')}
-${R(-77, -90, 'fill="none" stroke="url(#edge)" stroke-width="1.5"')}
-<rect class="plate-inner" x="-73" y="-86" width="132" height="166" rx="13" fill="none" stroke="#000" stroke-opacity=".5"/>
-<rect class="plate-inner" x="-72" y="-85" width="130" height="164" rx="12" fill="none" stroke="#fff" stroke-opacity=".1"/>
-${rivet(-62, -75)}${rivet(48, -75)}${rivet(-62, 69)}${rivet(48, 69)}
-${front ? `<g transform="translate(-55 -39) scale(1.17)"><g transform="translate(1 1.6)" fill="#000" opacity=".6">${MARK}</g><g fill="var(--signal)" filter="url(#glow)">${MARK}</g></g>` : repeat(9, (j) => `<path class="plate-tick" d="M-6 ${j * 9 - 39}h${j % 3 ? 18 : 30}" stroke="#9aa6a1" stroke-opacity=".5"/>`)}
-${R(-77, -90, `class="plate-dim" fill="#000" opacity="${(4 - i) * 0.07}"`)}
-</g></g></g></g>
-<g transform="${SKEW}">${R(-77, -90, 'class="plate-hit" fill="transparent"')}</g></g>`;
-  });
+  const MARK = '<svg class="plate-mark" viewBox="0 0 82 60" aria-hidden="true"><path d="M29 20 L10 20 L0 30 L0 50 L10 60 L37 60 L47 50 L47 33 L35 33 L35 45 L32 48 L15 48 L12 45 L12 35 L15 32 L29 32 Z"/><path d="M53 40 L72 40 L82 30 L82 10 L72 0 L45 0 L35 10 L35 27 L47 27 L47 15 L50 12 L67 12 L70 15 L70 25 L67 28 L53 28 Z"/></svg>';
+  el('plates').innerHTML = '<i class="stack-floor"></i><div class="stack-sway"><div class="stack">' + repeat(5, (p) =>
+    `<div class="plate" data-p="${p}" style="--k:${2 - p}"><div class="plate-hov"><div class="plate-bob" style="animation-delay:${-p * 0.9}s">${repeat(LAYERS, (k) => `<i class="plate-edge" style="--z:${k}"></i>`)}<div class="plate-face">${p ? '<i class="plate-lines"></i>' : MARK}</div></div></div><i class="plate-hit"></i></div>`) + '</div></div>';
   // pointer parallax across the stack, and the name of the plate under the pointer
   const stack = el('plates'), fig = el('demo');
   fig.addEventListener('pointermove', (e) => {
@@ -122,6 +95,9 @@ ${R(-77, -90, `class="plate-dim" fill="#000" opacity="${(4 - i) * 0.07}"`)}
     if (n === 2) el('amount').oninput = (e) => { amount = Number(e.target.value); answer = ''; draw(); };
     draw();
   }
+  // Until someone touches the demo it steps through the four calls by itself.
+  const tour = setInterval(() => { if (!document.hidden && !hero.classList.contains('sim-paused')) choose((mode + 1) % 4); }, 4200);
+  ['pointerdown', 'keydown'].forEach((t) => hero.addEventListener(t, () => clearInterval(tour), { once: true }));
   function resolveCall(result) { answer = result; view = 2; draw(); }
   function inspect(obj) { el('record').textContent = JSON.stringify(obj, null, 2); el('receipt').showModal(); }
 
