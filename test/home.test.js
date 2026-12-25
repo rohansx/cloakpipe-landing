@@ -313,7 +313,7 @@ test('proof: the prove report format, row for row from the docs, and the recorde
 test('open source and Cloud: what is free, what Cloud adds with a price and an approval card', () => {
   const html = section(home(), 'open');
   const cards = [...html.matchAll(/<p class="split-k">([^<]+)<span>([^<]+)<\/span><\/p>(?:\s*<figure class="slack[^"]*"[\s\S]*?<\/figure>)?\s*<ul>([\s\S]*?)<\/ul>/g)];
-  assert.deepEqual(cards.map((m) => [m[1].trim(), m[2]]), [['Open source', 'MIT, free forever'], ['Cloud', 'from $49 a month']]);
+  assert.deepEqual(cards.map((m) => [m[1].trim(), m[2]]), [['Open source', 'MIT, free forever'], ['Cloud', 'from $99 a month']]);
   for (const m of cards) assert.equal((m[3].match(/<li>/g) || []).length, 4, 'four lines each');
   assert.match(html, /<figure class="slack verify"[\s\S]*?cloakpipe verify audit-pack\.tar --key gate\.pub/, 'the free card shows the offline verifier');
   const slack = /<figure class="slack" aria-label="[^"]{60,}">[\s\S]*?<\/figure>/.exec(html);
